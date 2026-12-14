@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KADIS — Премиальная косметика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --burgundy: #1E0F12;
+    --wine: #3D1A22;
+    --rose-dark: #8B4356;
+    --rose: #C07A8A;
+    --blush: #E8C4C4;
+    --champagne: #C9A06A;
+    --gold: #A8823E;
+    --cream: #F7EDD8;
+    --ivory: #FBF6EE;
+    --text: #1E0F12;
+    --text-muted: #7A5A62;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Jost', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--ivory);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(251,246,238,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(168,130,62,0.25);
+    transition: padding .3s;
+  }
+
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.75rem;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    color: var(--burgundy);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--champagne); }
+
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--champagne); }
+
+  .nav-actions { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-icon {
+    width: 20px; height: 20px; cursor: pointer;
+    stroke: var(--text-muted); fill: none; stroke-width: 1.5;
+    transition: stroke .2s;
+  }
+  .nav-icon:hover { stroke: var(--champagne); }
+
+  .nav-cart-btn {
+    background: var(--burgundy);
+    color: var(--cream);
+    border: none; cursor: pointer;
+    font-family: var(--sans);
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.6rem 1.4rem;
+    transition: background .2s;
+  }
+  .nav-cart-btn:hover { background: var(--wine); }
+
+  /* ─── HERO ────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--burgundy);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 5rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left::before {
+    content: '';
+    position: absolute; top: -100px; left: -100px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(201,160,106,0.08);
+  }
+
+  .hero-tag {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block; width: 40px; height: 0.5px;
+    background: var(--champagne);
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .hero-title em { font-style: italic; color: var(--blush); }
+
+  .hero-desc {
+    font-size: 0.85rem; line-height: 1.8; letter-spacing: 0.03em;
+    color: rgba(247,237,216,0.65);
+    max-width: 360px; margin-bottom: 3rem;
+  }
+
+  .hero-cta {
+    display: flex; align-items: center; gap: 2rem;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    background: var(--champagne);
+    color: var(--burgundy);
+    text-decoration: none;
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 1rem 2.2rem;
+    transition: background .25s, transform .2s;
+  }
+  .btn-primary:hover { background: #D4AE78; transform: translateY(-1px); }
+  .btn-primary svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+  .btn-ghost {
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(247,237,216,0.6); text-decoration: none;
+    border-bottom: 0.5px solid rgba(247,237,216,0.3);
+    padding-bottom: 2px;
+    transition: color .2s, border-color .2s;
+  }
+  .btn-ghost:hover { color: var(--cream); border-color: var(--cream); }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+  }
+  .hero-img-wrap {
+    width: 100%; height: 100%;
+    background: var(--blush);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .hero-visual {
+    width: 100%; height: 100%;
+    background: linear-gradient(160deg, #E8C4C4 0%, #D4A0B0 40%, #8B4356 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-visual-svg {
+    width: 65%; max-width: 380px;
+    opacity: 0.9;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+  }
+
+  .hero-badge {
+    position: absolute; bottom: 3rem; right: 3rem;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(201,160,106,0.5);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 0.55rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--cream); text-align: center; line-height: 1.8;
+    animation: spin 20s linear infinite;
+  }
+  .hero-badge span { font-size: 1.3rem; font-family: var(--serif); letter-spacing: 0; }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--champagne);
+  }
+  .hero-scroll-line {
+    width: 0.5px; height: 50px; background: var(--champagne);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ─── MARQUEE ─────────────────────────────────────── */
+  .marquee-wrap {
+    background: var(--champagne);
+    padding: 0.75rem 0;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 30s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--burgundy); display: flex; align-items: center; gap: 0.8rem;
+    flex-shrink: 0;
+  }
+  .marquee-dot { width: 4px; height: 4px; background: var(--burgundy); border-radius: 50%; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ─── CATEGORIES ──────────────────────────────────── */
+  .section { padding: 6rem 4rem; }
+
+  .section-label {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block; width: 30px; height: 0.5px;
+    background: var(--champagne);
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--burgundy);
+    margin-bottom: 3rem;
+  }
+  .section-title em { font-style: italic; color: var(--rose-dark); }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1.5px;
+    background: var(--blush);
+  }
+
+  .cat-card {
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2.5rem;
+    min-height: 400px;
+    text-decoration: none;
+  }
+
+  .cat-card-bg {
+    position: absolute; inset: 0;
+    transition: transform .6s cubic-bezier(.25,.46,.45,.94);
+  }
+  .cat-card:hover .cat-card-bg { transform: scale(1.04); }
+
+  .cat-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(30,15,18,0.75) 0%, transparent 60%);
+    z-index: 1;
+  }
+  .cat-card-content { position: relative; z-index: 2; }
+
+  .cat-tag {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 0.5rem;
+  }
+  .cat-title {
+    font-family: var(--serif); font-size: 1.8rem; font-weight: 300;
+    color: var(--cream); line-height: 1.1; margin-bottom: 1rem;
+  }
+  .cat-card:nth-child(2) .cat-title,
+  .cat-card:nth-child(3) .cat-title { font-size: 1.4rem; }
+
+  .cat-link {
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--champagne); display: flex; align-items: center; gap: 0.5rem;
+    text-decoration: none;
+    transition: gap .2s;
+  }
+  .cat-card:hover .cat-link { gap: 0.8rem; }
+  .cat-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+  /* BG fills for categories */
+  .cat-1 .cat-card-bg { background: linear-gradient(135deg, #5C2D3B 0%, #3D1A22 100%); }
+  .cat-2 .cat-card-bg { background: linear-gradient(135deg, #8B4356 0%, #5C2D3B 100%); }
+  .cat-3 .cat-card-bg { background: linear-gradient(135deg, #C07A8A 0%, #8B4356 100%); }
+
+  /* Cat icons floating */
+  .cat-icon-float {
+    position: absolute; top: 2.5rem; right: 2rem; z-index: 2;
+    opacity: 0.25;
+    font-family: var(--serif); font-size: 7rem; font-weight: 300;
+    color: var(--cream); line-height: 1;
+  }
+
+  /* ─── PRODUCTS ────────────────────────────────────── */
+  .products-section { background: var(--cream); }
+
+  .products-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 3rem;
+  }
+
+  .products-filter {
+    display: flex; gap: 0;
+    border: 0.5px solid rgba(168,130,62,0.3);
+  }
+  .filter-btn {
+    padding: 0.6rem 1.2rem;
+    font-family: var(--sans);
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    background: transparent; border: none; cursor: pointer;
+    color: var(--text-muted);
+    border-right: 0.5px solid rgba(168,130,62,0.3);
+    transition: background .2s, color .2s;
+  }
+  .filter-btn:last-child { border-right: none; }
+  .filter-btn.active,
+  .filter-btn:hover { background: var(--burgundy); color: var(--cream); }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  .product-card {
+    background: var(--ivory);
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: transform .3s;
+  }
+  .product-card:hover { transform: translateY(-4px); }
+
+  .product-img {
+    aspect-ratio: 3/4;
+    position: relative; overflow: hidden;
+    background: var(--blush);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .product-img-inner {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+  }
+  .product-card:hover .product-img-inner { transform: scale(1.05); }
+
+  .product-badge {
+    position: absolute; top: 1rem; left: 1rem;
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    background: var(--burgundy); color: var(--cream);
+  }
+
+  .product-quick {
+    position: absolute; bottom: -50px; left: 0; right: 0;
+    background: rgba(30,15,18,0.9);
+    padding: 0.9rem; text-align: center;
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--cream); cursor: pointer;
+    transition: bottom .3s;
+  }
+  .product-card:hover .product-quick { bottom: 0; }
+
+  .product-info { padding: 1.2rem; }
+  .product-brand {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 0.3rem;
+  }
+  .product-name {
+    font-family: var(--serif); font-size: 1.1rem; font-weight: 400;
+    color: var(--burgundy); margin-bottom: 0.5rem; line-height: 1.2;
+  }
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .product-price {
+    font-size: 1rem; font-weight: 500; color: var(--burgundy);
+  }
+  .product-price-old {
+    font-size: 0.8rem; text-decoration: line-through; color: var(--text-muted); margin-left: 0.4rem;
+  }
+  .product-stars { color: var(--champagne); font-size: 0.7rem; letter-spacing: 2px; }
+
+  /* Product visual placeholders */
+  .prod-visual { width: 65%; max-width: 160px; }
+
+  /* ─── BRAND STORY ─────────────────────────────────── */
+  .story-section {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 580px;
+  }
+
+  .story-visual {
+    background: var(--wine);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 5rem;
+  }
+  .story-visual-decor {
+    position: absolute;
+    width: 350px; height: 350px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(201,160,106,0.2);
+  }
+  .story-visual-decor:nth-child(2) { width: 500px; height: 500px; border-color: rgba(201,160,106,0.1); }
+
+  .story-circle {
+    position: relative; z-index: 2;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(201,160,106,0.4);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .story-num {
+    font-family: var(--serif); font-size: 4rem; font-weight: 300;
+    color: var(--champagne); line-height: 1;
+  }
+  .story-num-label {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(247,237,216,0.5); margin-top: 0.3rem;
+  }
+
+  .story-content {
+    background: var(--ivory);
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 5rem 5rem;
+  }
+
+  .story-lead {
+    font-family: var(--serif); font-size: 1.4rem; font-weight: 300;
+    font-style: italic; line-height: 1.6;
+    color: var(--rose-dark); margin-bottom: 2rem;
+  }
+
+  .story-text {
+    font-size: 0.85rem; line-height: 1.9; color: var(--text-muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .story-stats {
+    display: flex; gap: 3rem; margin-top: 2.5rem; padding-top: 2.5rem;
+    border-top: 0.5px solid rgba(168,130,62,0.2);
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: var(--serif); font-size: 2.5rem; font-weight: 300;
+    color: var(--burgundy); line-height: 1;
+  }
+  .stat-label { font-size: 0.65rem; letter-spacing: 0.1em; color: var(--text-muted); margin-top: 0.3rem; }
+
+  /* ─── INGREDIENTS ─────────────────────────────────── */
+  .ingredients-section { background: var(--burgundy); padding: 5rem 4rem; }
+
+  .ingredients-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  }
+
+  .ingredient-card {
+    padding: 3rem 2.5rem;
+    border-right: 0.5px solid rgba(201,160,106,0.15);
+    position: relative;
+  }
+  .ingredient-card:last-child { border-right: none; }
+
+  .ingredient-num {
+    font-family: var(--serif); font-size: 3.5rem; font-weight: 300;
+    color: rgba(201,160,106,0.15); line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+  .ingredient-icon {
+    width: 36px; height: 36px; margin-bottom: 1.2rem;
+    stroke: var(--champagne); fill: none; stroke-width: 1;
+  }
+  .ingredient-name {
+    font-family: var(--serif); font-size: 1.3rem; font-weight: 300;
+    color: var(--cream); margin-bottom: 0.8rem;
+  }
+  .ingredient-desc {
+    font-size: 0.78rem; line-height: 1.8; color: rgba(247,237,216,0.45);
+  }
+
+  /* ─── TESTIMONIALS ────────────────────────────────── */
+  .testimonials-section { background: var(--cream); padding: 6rem 4rem; }
+
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+    margin-top: 3rem;
+  }
+  .testimonial-card {
+    background: var(--ivory);
+    padding: 2.5rem;
+    border-top: 2px solid var(--champagne);
+    position: relative;
+  }
+  .testimonial-quote {
+    font-family: var(--serif); font-size: 3rem; font-weight: 300;
+    color: var(--blush); line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .testimonial-text {
+    font-family: var(--serif); font-size: 1.05rem; font-style: italic;
+    font-weight: 300; line-height: 1.7; color: var(--burgundy);
+    margin-bottom: 1.5rem;
+  }
+  .testimonial-author {
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .author-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--blush);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 0.9rem; color: var(--rose-dark);
+  }
+  .author-name { font-size: 0.8rem; font-weight: 500; color: var(--burgundy); }
+  .author-city { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.05em; }
+  .testimonial-stars { color: var(--champagne); font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 0.3rem; }
+
+  /* ─── NEWSLETTER ──────────────────────────────────── */
+  .newsletter-section {
+    background: var(--champagne);
+    padding: 5rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 5rem;
+  }
+  .newsletter-title {
+    font-family: var(--serif); font-size: 2.8rem; font-weight: 300;
+    color: var(--burgundy); line-height: 1.15;
+  }
+  .newsletter-sub {
+    font-size: 0.85rem; color: rgba(30,15,18,0.6); margin-top: 1rem; line-height: 1.7;
+  }
+  .newsletter-form { display: flex; gap: 0; }
+  .newsletter-input {
+    flex: 1; padding: 1rem 1.5rem;
+    font-family: var(--sans); font-size: 0.8rem;
+    background: var(--ivory); border: none; outline: none;
+    color: var(--text);
+  }
+  .newsletter-input::placeholder { color: rgba(30,15,18,0.35); letter-spacing: 0.05em; }
+  .newsletter-btn {
+    background: var(--burgundy); color: var(--cream);
+    border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 0.7rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 1rem 2rem;
+    transition: background .2s;
+    white-space: nowrap;
+  }
+  .newsletter-btn:hover { background: var(--wine); }
+  .newsletter-note {
+    font-size: 0.65rem; color: rgba(30,15,18,0.45); margin-top: 0.7rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* ─── FOOTER ──────────────────────────────────────── */
+  footer {
+    background: var(--burgundy);
+    padding: 4rem 4rem 2rem;
+  }
+
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem; padding-bottom: 3rem;
+    border-bottom: 0.5px solid rgba(201,160,106,0.15);
+  }
+
+  .footer-logo {
+    font-family: var(--serif); font-size: 2rem; font-weight: 300;
+    letter-spacing: 0.2em; color: var(--cream); margin-bottom: 1.2rem;
+  }
+  .footer-logo span { color: var(--champagne); }
+
+  .footer-about {
+    font-size: 0.8rem; line-height: 1.8; color: rgba(247,237,216,0.45);
+    margin-bottom: 2rem;
+  }
+  .footer-socials { display: flex; gap: 1rem; }
+  .social-icon {
+    width: 34px; height: 34px;
+    border: 0.5px solid rgba(201,160,106,0.3);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .social-icon:hover { border-color: var(--champagne); background: rgba(201,160,106,0.1); }
+  .social-icon svg { width: 14px; height: 14px; stroke: rgba(247,237,216,0.5); fill: none; stroke-width: 1.5; }
+
+  .footer-col-title {
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--champagne); margin-bottom: 1.5rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-links a {
+    font-size: 0.8rem; color: rgba(247,237,216,0.45);
+    text-decoration: none; transition: color .2s;
+  }
+  .footer-links a:hover { color: var(--cream); }
+
+  .footer-contact-item {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    margin-bottom: 0.9rem;
+  }
+  .footer-contact-icon {
+    width: 14px; height: 14px; stroke: var(--champagne);
+    fill: none; stroke-width: 1.5; flex-shrink: 0; margin-top: 2px;
+  }
+  .footer-contact-text { font-size: 0.78rem; color: rgba(247,237,216,0.45); line-height: 1.5; }
+
+  .footer-bottom {
+    padding-top: 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy { font-size: 0.7rem; color: rgba(247,237,216,0.25); letter-spacing: 0.05em; }
+  .footer-bottom-links { display: flex; gap: 2rem; }
+  .footer-bottom-links a { font-size: 0.7rem; color: rgba(247,237,216,0.25); text-decoration: none; }
+
+  /* ─── GIFT SETS ───────────────────────────────────── */
+  .gifts-section { background: var(--ivory); padding: 6rem 0 6rem 4rem; overflow: hidden; }
+  .gifts-header { display:flex; align-items:flex-end; justify-content:space-between; padding-right:4rem; margin-bottom:2.5rem; }
+  .gifts-scroll-track { display:flex; gap:1.5rem; overflow-x:auto; padding-right:4rem; padding-bottom:1.5rem; scrollbar-width:none; cursor:grab; }
+  .gifts-scroll-track::-webkit-scrollbar { display:none; }
+  .gift-card { flex-shrink:0; width:300px; background:var(--ivory); border:0.5px solid rgba(168,130,62,0.2); position:relative; overflow:hidden; transition:transform .3s; }
+  .gift-card:hover { transform:translateY(-5px); }
+  .gift-img { height:320px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .gift-img-inner { width:100%; height:100%; display:flex; align-items:center; justify-content:center; transition:transform .5s; }
+  .gift-card:hover .gift-img-inner { transform:scale(1.04); }
+  .gift-ribbon { position:absolute; top:1.2rem; right:-2rem; background:var(--burgundy); color:var(--cream); font-size:0.55rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 3rem; transform:rotate(35deg); }
+  .gift-info { padding:1.4rem; border-top:0.5px solid rgba(168,130,62,0.15); }
+  .gift-name { font-family:var(--serif); font-size:1.15rem; font-weight:400; color:var(--burgundy); margin-bottom:0.4rem; }
+  .gift-items-list { font-size:0.72rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.7; }
+  .gift-footer { display:flex; align-items:center; justify-content:space-between; }
+  .gift-price { font-family:var(--serif); font-size:1.5rem; font-weight:300; color:var(--burgundy); }
+  .gift-save { font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:#3D6B2E; background:#EAF3DE; padding:0.25rem 0.6rem; }
+  .gift-btn { background:transparent; border:0.5px solid var(--champagne); color:var(--champagne); font-family:var(--sans); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.5rem 1rem; cursor:pointer; transition:background .2s, color .2s; }
+  .gift-btn:hover { background:var(--champagne); color:var(--burgundy); }
+
+  /* ─── SKIN QUIZ ────────────────────────────────────── */
+  .quiz-section { background:var(--wine); padding:6rem 4rem; }
+  .quiz-wrap { max-width:680px; margin:0 auto; }
+  .quiz-step { display:none; }
+  .quiz-step.active { display:block; }
+  .quiz-question { font-family:var(--serif); font-size:2rem; font-weight:300; color:var(--cream); line-height:1.3; margin-bottom:2.5rem; text-align:center; }
+  .quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .quiz-option { background:transparent; border:0.5px solid rgba(201,160,106,0.3); padding:1.5rem 1.5rem; cursor:pointer; text-align:left; font-family:var(--sans); transition:border-color .2s, background .2s; }
+  .quiz-option:hover, .quiz-option.selected { border-color:var(--champagne); background:rgba(201,160,106,0.08); }
+  .quiz-option-icon { font-family:var(--serif); font-size:1.6rem; color:var(--champagne); display:block; margin-bottom:0.5rem; line-height:1; }
+  .quiz-option-text { font-size:0.85rem; color:var(--cream); display:block; }
+  .quiz-option-sub { font-size:0.7rem; color:rgba(247,237,216,0.45); display:block; margin-top:0.2rem; }
+  .quiz-nav { display:flex; justify-content:space-between; align-items:center; margin-top:2.5rem; }
+  .quiz-progress { display:flex; gap:0.4rem; }
+  .quiz-dot { width:24px; height:2px; background:rgba(201,160,106,0.25); transition:background .3s; }
+  .quiz-dot.active { background:var(--champagne); }
+  .quiz-result { text-align:center; }
+  .quiz-result-title { font-family:var(--serif); font-size:1.5rem; font-weight:300; color:var(--cream); margin-bottom:0.5rem; }
+  .quiz-result-sub { font-size:0.8rem; color:rgba(247,237,216,0.5); margin-bottom:2rem; }
+  .quiz-result-products { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+  .quiz-prod-card { background:rgba(247,237,216,0.06); border:0.5px solid rgba(201,160,106,0.2); padding:1.2rem; text-align:center; }
+  .quiz-prod-name { font-size:0.78rem; color:var(--cream); margin-top:0.5rem; line-height:1.4; }
+  .quiz-prod-price { font-size:0.85rem; color:var(--champagne); margin-top:0.3rem; font-weight:500; }
+  .btn-quiz-back { background:transparent; border:none; color:rgba(247,237,216,0.4); font-family:var(--sans); font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; padding:0; transition:color .2s; }
+  .btn-quiz-back:hover { color:var(--cream); }
+  .btn-quiz-next { background:var(--champagne); border:none; color:var(--burgundy); font-family:var(--sans); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:0.9rem 2rem; cursor:pointer; transition:background .2s; }
+  .btn-quiz-next:hover { background:#D4AE78; }
+
+  /* ─── LOYALTY ──────────────────────────────────────── */
+  .loyalty-section { background:var(--cream); padding:6rem 4rem; }
+  .loyalty-tiers { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin-top:3.5rem; border:0.5px solid rgba(168,130,62,0.2); }
+  .tier-card { padding:3rem 2rem; border-right:0.5px solid rgba(168,130,62,0.2); position:relative; overflow:hidden; transition:background .3s; }
+  .tier-card:last-child { border-right:none; }
+  .tier-card:hover { background:var(--ivory); }
+  .tier-gem { width:48px; height:48px; margin-bottom:1.5rem; }
+  .tier-name { font-family:var(--serif); font-size:1.4rem; font-weight:300; color:var(--burgundy); margin-bottom:0.3rem; }
+  .tier-threshold { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--champagne); margin-bottom:1.5rem; }
+  .tier-perks { list-style:none; display:flex; flex-direction:column; gap:0.7rem; }
+  .tier-perk { font-size:0.78rem; color:var(--text-muted); display:flex; align-items:flex-start; gap:0.5rem; line-height:1.5; }
+  .tier-perk::before { content:'—'; color:var(--champagne); flex-shrink:0; }
+  .tier-highlight { position:absolute; top:0; left:0; right:0; height:3px; background:var(--champagne); opacity:0; transition:opacity .3s; }
+  .tier-card:hover .tier-highlight { opacity:1; }
+  .tier-card.featured-tier { background:var(--burgundy); }
+  .tier-card.featured-tier .tier-name { color:var(--cream); }
+  .tier-card.featured-tier .tier-perk { color:rgba(247,237,216,0.6); }
+  .tier-card.featured-tier .tier-highlight { opacity:1; }
+
+  /* ─── BLOG ─────────────────────────────────────────── */
+  .blog-section { background:var(--ivory); padding:6rem 4rem; }
+  .blog-grid { display:grid; grid-template-columns:2fr 1fr; gap:2rem; margin-top:3rem; }
+  .blog-featured { position:relative; overflow:hidden; cursor:pointer; }
+  .blog-featured-img { height:480px; background:var(--blush); position:relative; overflow:hidden; display:flex; align-items:flex-end; }
+  .blog-featured-img-bg { position:absolute; inset:0; transition:transform .6s; }
+  .blog-featured:hover .blog-featured-img-bg { transform:scale(1.04); }
+  .blog-featured-img::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(30,15,18,.8) 0%, transparent 55%); }
+  .blog-featured-content { position:relative; z-index:2; padding:2.5rem; width:100%; }
+  .blog-cat { display:inline-block; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; background:var(--champagne); color:var(--burgundy); padding:0.3rem 0.8rem; margin-bottom:1rem; }
+  .blog-title-lg { font-family:var(--serif); font-size:1.8rem; font-weight:300; color:var(--cream); line-height:1.2; margin-bottom:0.8rem; }
+  .blog-meta { font-size:0.7rem; color:rgba(247,237,216,0.5); letter-spacing:0.05em; }
+  .blog-list { display:flex; flex-direction:column; gap:1.5rem; }
+  .blog-list-item { display:grid; grid-template-columns:100px 1fr; gap:1.2rem; cursor:pointer; }
+  .blog-list-img { height:75px; overflow:hidden; }
+  .blog-list-img-inner { width:100%; height:100%; transition:transform .4s; }
+  .blog-list-item:hover .blog-list-img-inner { transform:scale(1.07); }
+  .blog-list-cat { font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--champagne); margin-bottom:0.3rem; }
+  .blog-list-title { font-family:var(--serif); font-size:0.95rem; font-weight:400; color:var(--burgundy); line-height:1.3; margin-bottom:0.3rem; }
+  .blog-list-meta { font-size:0.65rem; color:var(--text-muted); }
+
+  /* ─── MOBILE MENU ──────────────────────────────────── */
+  .nav-burger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+  .nav-burger span { display:block; width:22px; height:1px; background:var(--text); transition:transform .3s, opacity .3s; }
+  .mobile-menu { position:fixed; inset:0; z-index:200; pointer-events:none; }
+  .mobile-menu-overlay { position:absolute; inset:0; background:rgba(30,15,18,0); transition:background .4s; }
+  .mobile-menu-panel { position:absolute; top:0; right:-100%; width:320px; height:100%; background:var(--ivory); transition:right .4s cubic-bezier(.25,.46,.45,.94); padding:5rem 2.5rem 2.5rem; display:flex; flex-direction:column; }
+  .mobile-menu.open { pointer-events:all; }
+  .mobile-menu.open .mobile-menu-overlay { background:rgba(30,15,18,0.5); }
+  .mobile-menu.open .mobile-menu-panel { right:0; }
+  .mobile-close { position:absolute; top:1.5rem; right:1.5rem; background:none; border:none; cursor:pointer; font-size:1.5rem; color:var(--text); line-height:1; }
+  .mobile-nav-links { list-style:none; display:flex; flex-direction:column; gap:0; flex:1; }
+  .mobile-nav-links li { border-bottom:0.5px solid rgba(168,130,62,0.15); }
+  .mobile-nav-links a { display:block; padding:1.2rem 0; font-family:var(--serif); font-size:1.4rem; font-weight:300; color:var(--burgundy); text-decoration:none; transition:color .2s; }
+  .mobile-nav-links a:hover { color:var(--rose-dark); }
+  .mobile-menu-footer { padding-top:2rem; border-top:0.5px solid rgba(168,130,62,0.15); }
+  .mobile-contacts { font-size:0.78rem; color:var(--text-muted); line-height:2; }
+
+  /* ─── CART SIDEBAR ─────────────────────────────────── */
+  .cart-sidebar { position:fixed; top:0; right:-420px; width:420px; height:100%; background:var(--ivory); z-index:300; transition:right .4s cubic-bezier(.25,.46,.45,.94); display:flex; flex-direction:column; border-left:0.5px solid rgba(168,130,62,0.2); }
+  .cart-sidebar.open { right:0; }
+  .cart-overlay { position:fixed; inset:0; background:rgba(30,15,18,0); z-index:299; pointer-events:none; transition:background .4s; }
+  .cart-overlay.open { background:rgba(30,15,18,0.4); pointer-events:all; }
+  .cart-header { padding:2rem; border-bottom:0.5px solid rgba(168,130,62,0.15); display:flex; align-items:center; justify-content:space-between; }
+  .cart-title { font-family:var(--serif); font-size:1.5rem; font-weight:300; color:var(--burgundy); }
+  .cart-close { background:none; border:none; cursor:pointer; font-size:1.3rem; color:var(--text-muted); line-height:1; }
+  .cart-body { flex:1; overflow-y:auto; padding:1.5rem 2rem; }
+  .cart-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; }
+  .cart-empty-icon { font-family:var(--serif); font-size:4rem; color:var(--blush); margin-bottom:1rem; }
+  .cart-empty-text { font-size:0.85rem; color:var(--text-muted); line-height:1.7; }
+  .cart-item { display:grid; grid-template-columns:70px 1fr auto; gap:1rem; align-items:center; padding:1.2rem 0; border-bottom:0.5px solid rgba(168,130,62,0.1); }
+  .cart-item-img { height:80px; background:var(--blush); display:flex; align-items:center; justify-content:center; }
+  .cart-item-name { font-family:var(--serif); font-size:0.95rem; color:var(--burgundy); margin-bottom:0.3rem; }
+  .cart-item-brand { font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--champagne); margin-bottom:0.5rem; }
+  .cart-item-qty { display:flex; align-items:center; gap:0.7rem; }
+  .qty-btn { width:24px; height:24px; background:transparent; border:0.5px solid rgba(168,130,62,0.3); cursor:pointer; font-size:0.9rem; color:var(--text-muted); display:flex; align-items:center; justify-content:center; transition:border-color .2s; }
+  .qty-btn:hover { border-color:var(--champagne); color:var(--champagne); }
+  .qty-num { font-size:0.85rem; font-weight:500; color:var(--burgundy); min-width:16px; text-align:center; }
+  .cart-item-price { font-size:0.95rem; font-weight:500; color:var(--burgundy); }
+  .cart-item-remove { font-size:1.1rem; color:rgba(168,130,62,0.4); cursor:pointer; background:none; border:none; display:block; margin-top:0.3rem; transition:color .2s; }
+  .cart-item-remove:hover { color:var(--rose-dark); }
+  .cart-footer { padding:1.5rem 2rem; border-top:0.5px solid rgba(168,130,62,0.15); }
+  .cart-promo { display:flex; gap:0; margin-bottom:1.2rem; }
+  .cart-promo-input { flex:1; padding:0.7rem 1rem; font-family:var(--sans); font-size:0.78rem; background:var(--cream); border:0.5px solid rgba(168,130,62,0.2); outline:none; color:var(--text); }
+  .cart-promo-btn { background:var(--burgundy); color:var(--cream); border:none; font-family:var(--sans); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.7rem 1.2rem; cursor:pointer; }
+  .cart-total-row { display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem; }
+  .cart-total-main { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem; padding-top:0.7rem; border-top:0.5px solid rgba(168,130,62,0.15); }
+  .cart-total-label { font-family:var(--serif); font-size:1.1rem; color:var(--burgundy); }
+  .cart-total-price { font-family:var(--serif); font-size:1.8rem; font-weight:300; color:var(--burgundy); }
+  .cart-checkout-btn { width:100%; background:var(--burgundy); color:var(--cream); border:none; font-family:var(--sans); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:1.1rem; cursor:pointer; transition:background .2s; }
+  .cart-checkout-btn:hover { background:var(--wine); }
+
+  /* ─── POPUP ────────────────────────────────────────── */
+  .popup-overlay { position:fixed; inset:0; background:rgba(30,15,18,0.6); z-index:400; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .4s; pointer-events:none; }
+  .popup-overlay.open { opacity:1; pointer-events:all; }
+  .popup-box { background:var(--ivory); max-width:560px; width:90%; display:grid; grid-template-columns:1fr 1fr; position:relative; overflow:hidden; transform:translateY(20px); transition:transform .4s; }
+  .popup-overlay.open .popup-box { transform:none; }
+  .popup-left { background:var(--burgundy); padding:3rem 2.5rem; display:flex; flex-direction:column; justify-content:flex-end; position:relative; min-height:380px; }
+  .popup-left-decor { position:absolute; top:-50px; right:-50px; width:200px; height:200px; border-radius:50%; border:0.5px solid rgba(201,160,106,0.15); }
+  .popup-left-decor2 { position:absolute; top:-80px; right:-80px; width:280px; height:280px; border-radius:50%; border:0.5px solid rgba(201,160,106,0.08); }
+  .popup-discount { font-family:var(--serif); font-size:4.5rem; font-weight:300; color:var(--champagne); line-height:1; margin-bottom:0.3rem; }
+  .popup-off { font-size:0.65rem; letter-spacing:0.25em; text-transform:uppercase; color:rgba(247,237,216,0.5); margin-bottom:1rem; }
+  .popup-subtitle { font-family:var(--serif); font-size:1.1rem; font-weight:300; color:var(--cream); line-height:1.4; }
+  .popup-right { padding:3rem 2.5rem; display:flex; flex-direction:column; justify-content:center; gap:1rem; }
+  .popup-title { font-family:var(--serif); font-size:1.5rem; font-weight:300; color:var(--burgundy); line-height:1.3; margin-bottom:0.5rem; }
+  .popup-desc { font-size:0.78rem; color:var(--text-muted); line-height:1.7; margin-bottom:0.5rem; }
+  .popup-input { width:100%; padding:0.9rem 1rem; background:var(--cream); border:0.5px solid rgba(168,130,62,0.2); font-family:var(--sans); font-size:0.8rem; color:var(--text); outline:none; }
+  .popup-btn { width:100%; background:var(--burgundy); color:var(--cream); border:none; font-family:var(--sans); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:0.95rem; cursor:pointer; transition:background .2s; }
+  .popup-btn:hover { background:var(--wine); }
+  .popup-skip { font-size:0.65rem; color:rgba(122,90,98,0.5); cursor:pointer; text-align:center; text-decoration:underline; margin-top:0.3rem; transition:color .2s; }
+  .popup-skip:hover { color:var(--text-muted); }
+  .popup-close { position:absolute; top:1rem; right:1rem; background:none; border:none; font-size:1.1rem; color:var(--text-muted); cursor:pointer; z-index:2; line-height:1; }
+
+  /* ─── PRELOADER ────────────────────────────────────── */
+  .preloader { position:fixed; inset:0; background:var(--burgundy); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem; transition:opacity .6s, visibility .6s; }
+  .preloader.hidden { opacity:0; visibility:hidden; }
+  .preloader-logo { font-family:var(--serif); font-size:2.5rem; font-weight:300; letter-spacing:0.3em; color:var(--cream); }
+  .preloader-logo span { color:var(--champagne); }
+  .preloader-bar-wrap { width:200px; height:0.5px; background:rgba(247,237,216,0.15); }
+  .preloader-bar { height:100%; width:0; background:var(--champagne); transition:width .05s linear; }
+  .preloader-text { font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:rgba(247,237,216,0.3); }
+
+  /* ─── BACK TO TOP ──────────────────────────────────── */
+  .back-top { position:fixed; bottom:2rem; right:2rem; width:44px; height:44px; background:var(--burgundy); border:0.5px solid rgba(201,160,106,0.3); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:90; opacity:0; transform:translateY(10px); transition:opacity .3s, transform .3s, background .2s; }
+  .back-top.visible { opacity:1; transform:none; }
+  .back-top:hover { background:var(--wine); }
+  .back-top svg { width:16px; height:16px; stroke:var(--cream); fill:none; stroke-width:1.5; }
+
+  /* ─── COOKIE BANNER ────────────────────────────────── */
+  .cookie-banner { position:fixed; bottom:0; left:0; right:0; background:var(--burgundy); border-top:0.5px solid rgba(201,160,106,0.2); padding:1.2rem 4rem; display:flex; align-items:center; justify-content:space-between; gap:2rem; z-index:80; transform:translateY(100%); transition:transform .4s; }
+  .cookie-banner.show { transform:none; }
+  .cookie-text { font-size:0.78rem; color:rgba(247,237,216,0.6); line-height:1.6; flex:1; }
+  .cookie-text a { color:var(--champagne); }
+  .cookie-actions { display:flex; gap:0.8rem; flex-shrink:0; }
+  .cookie-accept { background:var(--champagne); color:var(--burgundy); border:none; font-family:var(--sans); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.6rem 1.4rem; cursor:pointer; }
+  .cookie-decline { background:transparent; color:rgba(247,237,216,0.4); border:0.5px solid rgba(247,237,216,0.15); font-family:var(--sans); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; padding:0.6rem 1.4rem; cursor:pointer; transition:color .2s; }
+
+  /* ─── WISHLIST TOAST ───────────────────────────────── */
+  .toast { position:fixed; bottom:5rem; left:50%; transform:translateX(-50%) translateY(20px); background:var(--burgundy); color:var(--cream); font-size:0.75rem; letter-spacing:0.08em; padding:0.8rem 1.8rem; z-index:500; opacity:0; transition:opacity .3s, transform .3s; pointer-events:none; border:0.5px solid rgba(201,160,106,0.3); }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ─── UTILITY ─────────────────────────────────────── */
+  .text-center { text-align: center; }
+  .section-title-centered { text-align: center; max-width: 600px; margin: 0 auto 3.5rem; }
+
+  /* ─── SCROLL ANIMATIONS ───────────────────────────── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .7s cubic-bezier(.25,.46,.45,.94), transform .7s cubic-bezier(.25,.46,.45,.94);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ─── CURSOR ──────────────────────────────────────── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--champagne);
+    border-radius: 50%;
+    position: fixed; z-index: 9999;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: transform .1s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,160,106,0.5);
+    border-radius: 50%;
+    position: fixed; z-index: 9998;
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: all .12s;
+  }
+
+  /* Payment + delivery bar */
+  .trust-bar {
+    background: var(--ivory);
+    border-top: 0.5px solid rgba(168,130,62,0.15);
+    border-bottom: 0.5px solid rgba(168,130,62,0.15);
+    padding: 1.2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .trust-item {
+    display: flex; align-items: center; gap: 0.7rem;
+    font-size: 0.72rem; letter-spacing: 0.05em; color: var(--text-muted);
+  }
+  .trust-icon { width: 20px; height: 20px; stroke: var(--champagne); fill: none; stroke-width: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAVIGATION ─────────────────────────────────── -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">KAD<span>I</span>S</a>
+  <ul class="nav-links">
+    <li><a href="#categories">Каталог</a></li>
+    <li><a href="#products">Новинки</a></li>
+    <li><a href="#story">О нас</a></li>
+    <li><a href="#">Акции</a></li>
+    <li><a href="#">Блог</a></li>
+  </ul>
+  <div class="nav-actions">
+    <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <button class="nav-cart-btn">
+      Корзина (0)
+    </button>
+  </div>
+</nav>
+
+<!-- ─── HERO ───────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">Новая коллекция 2025</p>
+    <h1 class="hero-title">
+      Красота <br>рождается <br><em>изнутри</em>
+    </h1>
+    <p class="hero-desc">
+      Натуральная премиальная косметика, вдохновлённая природой Беларуси. 
+      Без парабенов, без силиконов — только чистые компоненты для вашей кожи.
+    </p>
+    <div class="hero-cta">
+      <a href="#products" class="btn-primary">
+        Смотреть коллекцию
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#story" class="btn-ghost">Наша история</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <!-- Decorative cosmetics SVG -->
+      <svg class="hero-visual-svg" viewBox="0 0 300 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Main bottle -->
+        <rect x="95" y="80" width="110" height="280" rx="20" fill="rgba(247,237,216,0.12)" stroke="rgba(247,237,216,0.35)" stroke-width="0.8"/>
+        <rect x="115" y="60" width="70" height="30" rx="6" fill="rgba(247,237,216,0.08)" stroke="rgba(247,237,216,0.3)" stroke-width="0.8"/>
+        <rect x="125" y="45" width="50" height="18" rx="4" fill="rgba(201,160,106,0.5)" stroke="rgba(201,160,106,0.8)" stroke-width="0.8"/>
+        <!-- Label area -->
+        <rect x="105" y="140" width="90" height="160" rx="4" fill="rgba(30,15,18,0.4)" stroke="rgba(201,160,106,0.2)" stroke-width="0.5"/>
+        <!-- Label text lines -->
+        <line x1="120" y1="165" x2="180" y2="165" stroke="rgba(247,237,216,0.5)" stroke-width="0.5"/>
+        <text x="150" y="200" font-family="Cormorant Garamond, serif" font-size="18" fill="rgba(247,237,216,0.85)" text-anchor="middle" font-weight="300" letter-spacing="3">KADIS</text>
+        <text x="150" y="220" font-family="Jost, sans-serif" font-size="7" fill="rgba(201,160,106,0.7)" text-anchor="middle" letter-spacing="3">SÉRUM VISAGE</text>
+        <line x1="120" y1="237" x2="180" y2="237" stroke="rgba(247,237,216,0.2)" stroke-width="0.5"/>
+        <text x="150" y="260" font-family="Jost, sans-serif" font-size="6" fill="rgba(247,237,216,0.3)" text-anchor="middle" letter-spacing="2">30 ML</text>
+        <!-- Shine lines -->
+        <line x1="120" y1="95" x2="120" y2="340" stroke="rgba(247,237,216,0.07)" stroke-width="8"/>
+        <!-- Gold cap top line -->
+        <line x1="125" y1="45" x2="175" y2="45" stroke="rgba(201,160,106,0.9)" stroke-width="1.5"/>
+        <!-- Small second bottle hint -->
+        <rect x="215" y="180" width="60" height="160" rx="12" fill="rgba(247,237,216,0.06)" stroke="rgba(247,237,216,0.2)" stroke-width="0.6"/>
+        <rect x="227" y="165" width="36" height="18" rx="4" fill="rgba(201,160,106,0.3)" stroke="rgba(201,160,106,0.5)" stroke-width="0.6"/>
+        <!-- Left bottle hint -->
+        <rect x="25" y="200" width="55" height="140" rx="10" fill="rgba(247,237,216,0.06)" stroke="rgba(247,237,216,0.15)" stroke-width="0.6"/>
+        <!-- Floating petals / decor -->
+        <circle cx="60" cy="140" r="3" fill="rgba(201,160,106,0.4)"/>
+        <circle cx="240" cy="160" r="2" fill="rgba(247,237,216,0.3)"/>
+        <circle cx="200" cy="370" r="4" fill="rgba(201,160,106,0.25)"/>
+        <circle cx="80" cy="370" r="2.5" fill="rgba(247,237,216,0.2)"/>
+        <!-- Decorative ring -->
+        <circle cx="150" cy="240" r="130" stroke="rgba(247,237,216,0.05)" stroke-width="0.5" fill="none"/>
+        <circle cx="150" cy="240" r="155" stroke="rgba(201,160,106,0.04)" stroke-width="0.5" fill="none"/>
+      </svg>
+      <div class="hero-badge">
+        <span>★</span>
+        Бест&shy;селлер<br>2025
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Листать
+  </div>
+</section>
+
+<!-- ─── TRUST BAR ──────────────────────────────────── -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24"><rect x="1" y="3" width="22" height="16" rx="2"/><path d="M1 9h22"/></svg>
+    Оплата: карта, наличные, ЕРИП
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Доставка по всей Беларуси
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    Самовывоз в Минске
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Оригинальная продукция
+  </div>
+  <div class="trust-item">
+    <svg class="trust-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    Возврат 14 дней
+  </div>
+</div>
+
+<!-- ─── MARQUEE ─────────────────────────────────────── -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item"><span class="marquee-dot"></span>Натуральные ингредиенты</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Дерматологически протестировано</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Без жестокости к животным</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Белорусское производство</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Eco-friendly упаковка</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>100% Оригинал</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Натуральные ингредиенты</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Дерматологически протестировано</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Без жестокости к животным</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Белорусское производство</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Eco-friendly упаковка</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>100% Оригинал</span>
+  </div>
+</div>
+
+<!-- ─── CATEGORIES ─────────────────────────────────── -->
+<section class="section" id="categories">
+  <p class="section-label reveal">Ассортимент</p>
+  <h2 class="section-title reveal reveal-delay-1">Найдите <em>свой</em><br>уход</h2>
+  <div class="categories-grid">
+    <a class="cat-card cat-1" href="#">
+      <div class="cat-card-bg"></div>
+      <div class="cat-icon-float">✦</div>
+      <div class="cat-card-content">
+        <p class="cat-tag">Новинка сезона</p>
+        <h3 class="cat-title">Уход<br>за лицом</h3>
+        <span class="cat-link">
+          Смотреть всё
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    </a>
+    <a class="cat-card cat-2" href="#">
+      <div class="cat-card-bg"></div>
+      <div class="cat-icon-float">◈</div>
+      <div class="cat-card-content">
+        <p class="cat-tag">Тело</p>
+        <h3 class="cat-title">Уход<br>за телом</h3>
+        <span class="cat-link">
+          Смотреть
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    </a>
+    <a class="cat-card cat-3" href="#">
+      <div class="cat-card-bg"></div>
+      <div class="cat-icon-float">◇</div>
+      <div class="cat-card-content">
+        <p class="cat-tag">Декор</p>
+        <h3 class="cat-title">Декора&shy;тивная косм.</h3>
+        <span class="cat-link">
+          Смотреть
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ─── PRODUCTS ───────────────────────────────────── -->
+<section class="section products-section" id="products">
+  <div class="products-header">
+    <div>
+      <p class="section-label reveal">Каталог</p>
+      <h2 class="section-title reveal reveal-delay-1" style="margin-bottom:0">Бестселлеры</h2>
+    </div>
+    <div class="products-filter reveal">
+      <button class="filter-btn active">Все</button>
+      <button class="filter-btn">Лицо</button>
+      <button class="filter-btn">Тело</button>
+      <button class="filter-btn">Волосы</button>
+    </div>
+  </div>
+  <div class="products-grid">
+
+    <!-- Product 1 -->
+    <div class="product-card reveal">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg class="prod-visual" viewBox="0 0 160 220" fill="none">
+            <rect x="40" y="30" width="80" height="160" rx="14" fill="#E8C4C4" stroke="#C07A8A" stroke-width="0.8"/>
+            <rect x="55" y="18" width="50" height="16" rx="5" fill="#C07A8A" stroke="#8B4356" stroke-width="0.6"/>
+            <rect x="60" y="80" width="40" height="80" rx="3" fill="rgba(139,67,86,0.2)"/>
+            <text x="80" y="125" font-family="Cormorant Garamond,serif" font-size="9" fill="#8B4356" text-anchor="middle" letter-spacing="2">SÉRUM</text>
+            <line x1="60" y1="108" x2="100" y2="108" stroke="#8B4356" stroke-width="0.4"/>
+          </svg>
+        </div>
+        <div class="product-badge">Хит</div>
+        <div class="product-quick">Быстрый просмотр</div>
+      </div>
+      <div class="product-info">
+        <p class="product-brand">Kadis Paris</p>
+        <p class="product-name">Восстанавливающая сыворотка с гиалуроном</p>
+        <div class="product-footer">
+          <div>
+            <span class="product-price">89,90 р.</span>
+            <span class="product-price-old">119,00 р.</span>
+          </div>
+          <span class="product-stars">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 2 -->
+    <div class="product-card reveal reveal-delay-1">
+      <div class="product-img" style="background:#D4AFA8;">
+        <div class="product-img-inner">
+          <svg class="prod-visual" viewBox="0 0 160 220" fill="none">
+            <ellipse cx="80" cy="150" rx="45" ry="55" fill="#F0D0CA" stroke="#C07A8A" stroke-width="0.8"/>
+            <ellipse cx="80" cy="100" rx="25" ry="8" fill="#C07A8A" stroke="#8B4356" stroke-width="0.5"/>
+            <rect x="72" y="60" width="16" height="42" rx="4" fill="#8B4356"/>
+            <text x="80" y="162" font-family="Cormorant Garamond,serif" font-size="8" fill="#8B4356" text-anchor="middle" letter-spacing="1">CRÈME</text>
+          </svg>
+        </div>
+        <div class="product-quick">Быстрый просмотр</div>
+      </div>
+      <div class="product-info">
+        <p class="product-brand">Kadis</p>
+        <p class="product-name">Ночной крем «Бархатная роза»</p>
+        <div class="product-footer">
+          <span class="product-price">67,50 р.</span>
+          <span class="product-stars">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 3 -->
+    <div class="product-card reveal reveal-delay-2">
+      <div class="product-img" style="background:#C9A06A22;">
+        <div class="product-img-inner">
+          <svg class="prod-visual" viewBox="0 0 160 220" fill="none">
+            <rect x="30" y="50" width="100" height="140" rx="8" fill="#F7EDD8" stroke="#C9A06A" stroke-width="0.8"/>
+            <rect x="50" y="30" width="60" height="24" rx="6" fill="#C9A06A" stroke="#A8823E" stroke-width="0.5"/>
+            <rect x="45" y="90" width="70" height="70" rx="2" fill="rgba(168,130,62,0.1)"/>
+            <text x="80" y="132" font-family="Cormorant Garamond,serif" font-size="9" fill="#A8823E" text-anchor="middle" letter-spacing="1">OIL</text>
+            <line x1="50" y1="115" x2="110" y2="115" stroke="#C9A06A" stroke-width="0.4"/>
+          </svg>
+        </div>
+        <div class="product-badge" style="background:var(--champagne);color:var(--burgundy);">New</div>
+        <div class="product-quick">Быстрый просмотр</div>
+      </div>
+      <div class="product-info">
+        <p class="product-brand">Kadis Gold</p>
+        <p class="product-name">Масло для тела с арганом и ванилью</p>
+        <div class="product-footer">
+          <span class="product-price">54,90 р.</span>
+          <span class="product-stars">★★★★☆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 4 -->
+    <div class="product-card reveal reveal-delay-3">
+      <div class="product-img" style="background:#3D1A2222;">
+        <div class="product-img-inner">
+          <svg class="prod-visual" viewBox="0 0 160 220" fill="none">
+            <rect x="55" y="25" width="50" height="170" rx="10" fill="#3D1A22" stroke="#8B4356" stroke-width="0.8"/>
+            <rect x="62" y="16" width="36" height="12" rx="4" fill="#8B4356"/>
+            <ellipse cx="80" cy="28" rx="10" ry="5" fill="#C07A8A" stroke="#8B4356" stroke-width="0.5"/>
+            <rect x="63" y="85" width="34" height="60" rx="2" fill="rgba(192,122,138,0.15)"/>
+            <text x="80" y="118" font-family="Cormorant Garamond,serif" font-size="7" fill="#C07A8A" text-anchor="middle" letter-spacing="1">TONER</text>
+          </svg>
+        </div>
+        <div class="product-quick">Быстрый просмотр</div>
+      </div>
+      <div class="product-info">
+        <p class="product-brand">Kadis Bio</p>
+        <p class="product-name">Тонер с экстрактом берёзы</p>
+        <div class="product-footer">
+          <div>
+            <span class="product-price">43,00 р.</span>
+            <span class="product-price-old">55,00 р.</span>
+          </div>
+          <span class="product-stars">★★★★★</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:3rem;">
+    <a href="#" class="btn-primary" style="display:inline-flex;">
+      Весь каталог
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- ─── BRAND STORY ────────────────────────────────── -->
+<section class="story-section" id="story">
+  <div class="story-visual">
+    <div class="story-visual-decor"></div>
+    <div class="story-visual-decor"></div>
+    <div class="story-circle reveal">
+      <span class="story-num">12</span>
+      <span class="story-num-label">лет на рынке</span>
+    </div>
+  </div>
+  <div class="story-content">
+    <p class="section-label reveal">О бренде</p>
+    <h2 class="section-title reveal reveal-delay-1">История <em>KADIS</em></h2>
+    <p class="story-lead reveal reveal-delay-2">«Мы верим, что каждая женщина заслуживает лучшего ухода — без лишних компромиссов.»</p>
+    <p class="story-text reveal reveal-delay-2">
+      KADIS был основан в Минске в 2013 году командой косметологов и химиков, 
+      влюблённых в белорусскую природу. Мы черпаем вдохновение в чистоте белорусских 
+      лесов и лугов, создавая продукты, которые работают в гармонии с кожей.
+    </p>
+    <p class="story-text reveal reveal-delay-3">
+      Вся продукция разрабатывается и производится в Беларуси. Мы гордимся тем, что 
+      входим в тройку ведущих натуральных косметических брендов страны.
+    </p>
+    <div class="story-stats reveal reveal-delay-2">
+      <div class="stat-item">
+        <p class="stat-num">50+</p>
+        <p class="stat-label">продуктов в линейке</p>
+      </div>
+      <div class="stat-item">
+        <p class="stat-num">38K</p>
+        <p class="stat-label">довольных клиентов</p>
+      </div>
+      <div class="stat-item">
+        <p class="stat-num">100%</p>
+        <p class="stat-label">натуральный состав</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── INGREDIENTS ────────────────────────────────── -->
+<section class="ingredients-section">
+  <div style="text-align:center; margin-bottom:3.5rem;">
+    <p class="section-label reveal" style="justify-content:center;">Философия</p>
+    <h2 class="section-title reveal reveal-delay-1" style="color:var(--cream); text-align:center; margin-bottom:0;">Только <em style="color:var(--blush);">лучшие</em> ингредиенты</h2>
+  </div>
+  <div class="ingredients-grid">
+    <div class="ingredient-card reveal">
+      <div class="ingredient-num">01</div>
+      <svg class="ingredient-icon" viewBox="0 0 40 40"><path d="M20 5 C20 5 8 15 8 24 a12 12 0 0 0 24 0 C32 15 20 5 20 5z"/></svg>
+      <p class="ingredient-name">Экстракт берёзы</p>
+      <p class="ingredient-desc">Берёзовый сок, богатый витаминами и минералами, глубоко питает и увлажняет кожу, восстанавливая её тонус.</p>
+    </div>
+    <div class="ingredient-card reveal reveal-delay-1">
+      <div class="ingredient-num">02</div>
+      <svg class="ingredient-icon" viewBox="0 0 40 40"><circle cx="20" cy="20" r="10"/><path d="M20 4 v6 M20 30 v6 M4 20 h6 M30 20 h6"/></svg>
+      <p class="ingredient-name">Гиалуроновая кислота</p>
+      <p class="ingredient-desc">Удерживает влагу в 1000-кратном от своего веса количестве, мгновенно разглаживая и наполняя кожу.</p>
+    </div>
+    <div class="ingredient-card reveal reveal-delay-2">
+      <div class="ingredient-num">03</div>
+      <svg class="ingredient-icon" viewBox="0 0 40 40"><path d="M20 8 l4 8 h8 l-6 5 2 8 -8 -5 -8 5 2-8 -6-5 h8z"/></svg>
+      <p class="ingredient-name">Масло аргании</p>
+      <p class="ingredient-desc">«Жидкое золото» Марокко — насыщено витамином Е и ненасыщенными жирными кислотами для сияния кожи.</p>
+    </div>
+    <div class="ingredient-card reveal reveal-delay-3">
+      <div class="ingredient-num">04</div>
+      <svg class="ingredient-icon" viewBox="0 0 40 40"><path d="M10 30 Q20 8 30 30"/><path d="M14 22 Q20 14 26 22"/></svg>
+      <p class="ingredient-name">Экстракт ромашки</p>
+      <p class="ingredient-desc">Успокаивает раздражённую кожу, снимает покраснения и обладает мягким противовоспалительным действием.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ───────────────────────────────── -->
+<section class="testimonials-section">
+  <p class="section-label reveal">Отзывы</p>
+  <h2 class="section-title reveal reveal-delay-1">Что говорят <em>наши клиенты</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-stars">★★★★★</p>
+      <p class="testimonial-text">Использую сыворотку уже три месяца — кожа стала заметно более упругой и сияющей. Наконец-то нашла то, что действительно работает!</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">АК</div>
+        <div>
+          <p class="author-name">Анна Ковалёва</p>
+          <p class="author-city">Минск, покупатель с 2022</p>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-stars">★★★★★</p>
+      <p class="testimonial-text">Заказывала ночной крем — пришёл быстро, упаковка просто идеальная. А запах у крема невероятный! Теперь постоянный клиент.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">МС</div>
+        <div>
+          <p class="author-name">Мария Сидорова</p>
+          <p class="author-city">Гродно</p>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="testimonial-quote">"</div>
+      <p class="testimonial-stars">★★★★☆</p>
+      <p class="testimonial-text">Долго искала хорошее масло для тела без искусственных ароматизаторов. Масло с арганом — находка! Кожа мягкая весь день.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">ОП</div>
+        <div>
+          <p class="author-name">Ольга Петрова</p>
+          <p class="author-city">Брест</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── NEWSLETTER ─────────────────────────────────── -->
+<section class="newsletter-section">
+  <div>
+    <p class="section-label reveal" style="color:var(--burgundy);">Рассылка</p>
+    <h2 class="newsletter-title reveal reveal-delay-1">Получайте<br>скидки первыми</h2>
+    <p class="newsletter-sub reveal reveal-delay-2">Подпишитесь на нашу рассылку и получите скидку 10% на первый заказ. Только актуальные акции и советы по уходу.</p>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="Ваш email-адрес">
+      <button class="newsletter-btn">Подписаться</button>
+    </div>
+    <p class="newsletter-note">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности. Отписаться можно в любой момент.</p>
+  </div>
+</section>
+
+<!-- ─── GIFT SETS ──────────────────────────────────── -->
+<section class="gifts-section">
+  <div class="gifts-header">
+    <div>
+      <p class="section-label reveal">Подарки</p>
+      <h2 class="section-title reveal reveal-delay-1" style="margin-bottom:0">Подарочные <em>наборы</em></h2>
+    </div>
+    <a href="#" class="btn-primary reveal" style="display:inline-flex;gap:.8rem;">
+      Все наборы
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+  <div class="gifts-scroll-track" id="giftsTrack">
+
+    <div class="gift-card reveal">
+      <div class="gift-img" style="background:linear-gradient(135deg,#E8C4C4,#C07A8A);">
+        <div class="gift-ribbon">Хит продаж</div>
+        <div class="gift-img-inner">
+          <svg viewBox="0 0 180 200" width="120" fill="none">
+            <rect x="30" y="30" width="60" height="140" rx="10" fill="rgba(247,237,216,0.2)" stroke="rgba(247,237,216,0.5)" stroke-width="0.8"/>
+            <rect x="105" y="50" width="50" height="120" rx="8" fill="rgba(247,237,216,0.15)" stroke="rgba(247,237,216,0.4)" stroke-width="0.8"/>
+            <rect x="38" y="22" width="44" height="12" rx="4" fill="rgba(201,160,106,0.6)"/>
+            <rect x="113" y="40" width="34" height="12" rx="4" fill="rgba(201,160,106,0.5)"/>
+            <text x="60" y="110" font-family="Cormorant Garamond,serif" font-size="8" fill="rgba(247,237,216,0.7)" text-anchor="middle" letter-spacing="1">SET</text>
+            <text x="130" y="112" font-family="Cormorant Garamond,serif" font-size="7" fill="rgba(247,237,216,0.6)" text-anchor="middle" letter-spacing="1">OIL</text>
+            <circle cx="145" cy="180" r="6" fill="rgba(201,160,106,0.3)"/>
+            <circle cx="25" cy="175" r="4" fill="rgba(247,237,216,0.2)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="gift-info">
+        <p class="gift-name">Романтический вечер</p>
+        <p class="gift-items-list">Розовая вода · Масло для тела · Крем для рук · Парфюмированная свеча</p>
+        <div class="gift-footer">
+          <div>
+            <div class="gift-price">149,90 р.</div>
+            <div class="gift-save">Экономия 40 р.</div>
+          </div>
+          <button class="gift-btn">В корзину</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gift-card reveal reveal-delay-1">
+      <div class="gift-img" style="background:linear-gradient(135deg,#F7EDD8,#C9A06A);">
+        <div class="gift-img-inner">
+          <svg viewBox="0 0 180 200" width="120" fill="none">
+            <rect x="20" y="40" width="55" height="130" rx="8" fill="rgba(30,15,18,0.12)" stroke="rgba(30,15,18,0.25)" stroke-width="0.8"/>
+            <rect x="90" y="55" width="70" height="115" rx="10" fill="rgba(30,15,18,0.08)" stroke="rgba(30,15,18,0.2)" stroke-width="0.8"/>
+            <ellipse cx="47" cy="50" rx="18" ry="6" fill="rgba(168,130,62,0.5)"/>
+            <text x="47" y="115" font-family="Cormorant Garamond,serif" font-size="7" fill="rgba(30,15,18,0.5)" text-anchor="middle" letter-spacing="1">GOLD</text>
+            <text x="125" y="118" font-family="Cormorant Garamond,serif" font-size="8" fill="rgba(30,15,18,0.45)" text-anchor="middle" letter-spacing="1">SÉRUM</text>
+          </svg>
+        </div>
+      </div>
+      <div class="gift-info">
+        <p class="gift-name">Золотой уход</p>
+        <p class="gift-items-list">Золотая сыворотка · Питательный крем · Скраб для лица · Мицеллярная вода</p>
+        <div class="gift-footer">
+          <div>
+            <div class="gift-price">189,00 р.</div>
+            <div class="gift-save">Экономия 55 р.</div>
+          </div>
+          <button class="gift-btn">В корзину</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gift-card reveal reveal-delay-2">
+      <div class="gift-img" style="background:linear-gradient(135deg,#3D1A22,#8B4356);">
+        <div class="gift-ribbon" style="background:var(--champagne);color:var(--burgundy);">Новинка</div>
+        <div class="gift-img-inner">
+          <svg viewBox="0 0 180 200" width="120" fill="none">
+            <rect x="50" y="25" width="80" height="150" rx="12" fill="rgba(247,237,216,0.1)" stroke="rgba(247,237,216,0.3)" stroke-width="0.8"/>
+            <rect x="65" y="14" width="50" height="14" rx="4" fill="rgba(201,160,106,0.5)"/>
+            <rect x="58" y="75" width="64" height="80" rx="2" fill="rgba(192,122,138,0.15)"/>
+            <text x="90" y="118" font-family="Cormorant Garamond,serif" font-size="9" fill="rgba(247,237,216,0.6)" text-anchor="middle" letter-spacing="2">SPA</text>
+            <line x1="65" y1="105" x2="115" y2="105" stroke="rgba(201,160,106,0.3)" stroke-width="0.4"/>
+          </svg>
+        </div>
+      </div>
+      <div class="gift-info">
+        <p class="gift-name">СПА дома</p>
+        <p class="gift-items-list">Соль для ванны · Молочко для тела · Маска для лица · Пилинг</p>
+        <div class="gift-footer">
+          <div>
+            <div class="gift-price">125,50 р.</div>
+            <div class="gift-save">Экономия 35 р.</div>
+          </div>
+          <button class="gift-btn">В корзину</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gift-card reveal reveal-delay-3">
+      <div class="gift-img" style="background:linear-gradient(135deg,#EAF3DE,#639922);">
+        <div class="gift-img-inner">
+          <svg viewBox="0 0 180 200" width="120" fill="none">
+            <rect x="25" y="55" width="55" height="110" rx="8" fill="rgba(30,34,15,0.1)" stroke="rgba(30,34,15,0.25)" stroke-width="0.8"/>
+            <rect x="95" y="35" width="65" height="130" rx="10" fill="rgba(30,34,15,0.08)" stroke="rgba(30,34,15,0.2)" stroke-width="0.8"/>
+            <text x="52" y="118" font-family="Cormorant Garamond,serif" font-size="7" fill="rgba(30,34,15,0.5)" text-anchor="middle" letter-spacing="1">BIO</text>
+            <text x="127" y="104" font-family="Cormorant Garamond,serif" font-size="8" fill="rgba(30,34,15,0.45)" text-anchor="middle" letter-spacing="1">HERBAL</text>
+          </svg>
+        </div>
+      </div>
+      <div class="gift-info">
+        <p class="gift-name">Эко-лаборатория</p>
+        <p class="gift-items-list">Фито-тоник · Крем с алоэ · Гель для умывания · Травяной бальзам</p>
+        <div class="gift-footer">
+          <div>
+            <div class="gift-price">98,00 р.</div>
+            <div class="gift-save">Экономия 28 р.</div>
+          </div>
+          <button class="gift-btn">В корзину</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gift-card reveal reveal-delay-4">
+      <div class="gift-img" style="background:linear-gradient(135deg,#E8C4C4,#3D1A22);">
+        <div class="gift-img-inner">
+          <svg viewBox="0 0 180 200" width="120" fill="none">
+            <rect x="55" y="30" width="70" height="50" rx="6" fill="rgba(201,160,106,0.4)" stroke="rgba(201,160,106,0.6)" stroke-width="0.8"/>
+            <rect x="40" y="85" width="45" height="90" rx="8" fill="rgba(247,237,216,0.15)" stroke="rgba(247,237,216,0.35)" stroke-width="0.7"/>
+            <rect x="95" y="85" width="45" height="90" rx="8" fill="rgba(247,237,216,0.1)" stroke="rgba(247,237,216,0.25)" stroke-width="0.7"/>
+            <text x="90" y="55" font-family="Cormorant Garamond,serif" font-size="10" fill="rgba(247,237,216,0.8)" text-anchor="middle" letter-spacing="1">♡</text>
+          </svg>
+        </div>
+      </div>
+      <div class="gift-info">
+        <p class="gift-name">С любовью к маме</p>
+        <p class="gift-items-list">Антивозрастная сыворотка · Крем для глаз · Дневной крем SPF30</p>
+        <div class="gift-footer">
+          <div>
+            <div class="gift-price">215,00 р.</div>
+            <div class="gift-save">Экономия 60 р.</div>
+          </div>
+          <button class="gift-btn">В корзину</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── SKIN QUIZ ───────────────────────────────────── -->
+<section class="quiz-section">
+  <div style="text-align:center; margin-bottom:3rem;">
+    <p class="section-label reveal" style="justify-content:center; color:rgba(201,160,106,0.7);">Персонализация</p>
+    <h2 class="section-title reveal reveal-delay-1" style="color:var(--cream); text-align:center; margin-bottom:0.5rem;">Узнайте свой <em style="color:var(--blush);">идеальный уход</em></h2>
+    <p style="font-size:0.85rem; color:rgba(247,237,216,0.45); max-width:480px; margin:0 auto;" class="reveal reveal-delay-2">Ответьте на 3 вопроса и получите персональную подборку средств специально для вашей кожи</p>
+  </div>
+  <div class="quiz-wrap reveal">
+    <div class="quiz-step active" id="quizStep1">
+      <p class="quiz-question">Какой тип у вашей кожи?</p>
+      <div class="quiz-options">
+        <button class="quiz-option" data-step="1" data-val="dry">
+          <span class="quiz-option-icon">❋</span>
+          <span class="quiz-option-text">Сухая</span>
+          <span class="quiz-option-sub">Ощущение стянутости, шелушение</span>
+        </button>
+        <button class="quiz-option" data-step="1" data-val="oily">
+          <span class="quiz-option-icon">◈</span>
+          <span class="quiz-option-text">Жирная</span>
+          <span class="quiz-option-sub">Блеск, расширенные поры</span>
+        </button>
+        <button class="quiz-option" data-step="1" data-val="combo">
+          <span class="quiz-option-icon">◇</span>
+          <span class="quiz-option-text">Комбинированная</span>
+          <span class="quiz-option-sub">Жирная Т-зона, сухие щёки</span>
+        </button>
+        <button class="quiz-option" data-step="1" data-val="sensitive">
+          <span class="quiz-option-icon">✦</span>
+          <span class="quiz-option-text">Чувствительная</span>
+          <span class="quiz-option-sub">Покраснения, реакция на уход</span>
+        </button>
+      </div>
+      <div class="quiz-nav">
+        <div class="quiz-progress">
+          <div class="quiz-dot active"></div>
+          <div class="quiz-dot"></div>
+          <div class="quiz-dot"></div>
+        </div>
+        <button class="btn-quiz-next" id="quizNext1" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-step" id="quizStep2">
+      <p class="quiz-question">Какая ваша главная задача по уходу?</p>
+      <div class="quiz-options">
+        <button class="quiz-option" data-step="2" data-val="hydra">
+          <span class="quiz-option-icon">◎</span>
+          <span class="quiz-option-text">Увлажнение</span>
+          <span class="quiz-option-sub">Наполнить кожу влагой</span>
+        </button>
+        <button class="quiz-option" data-step="2" data-val="anti-age">
+          <span class="quiz-option-icon">◉</span>
+          <span class="quiz-option-text">Антивозрастной уход</span>
+          <span class="quiz-option-sub">Разгладить морщины</span>
+        </button>
+        <button class="quiz-option" data-step="2" data-val="glow">
+          <span class="quiz-option-icon">✧</span>
+          <span class="quiz-option-text">Сияние и тон</span>
+          <span class="quiz-option-sub">Выровнять и осветлить</span>
+        </button>
+        <button class="quiz-option" data-step="2" data-val="acne">
+          <span class="quiz-option-icon">✺</span>
+          <span class="quiz-option-text">Борьба с несовершенствами</span>
+          <span class="quiz-option-sub">Акне, воспаления, поры</span>
+        </button>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-quiz-back" id="quizBack2">← Назад</button>
+        <div class="quiz-progress">
+          <div class="quiz-dot"></div>
+          <div class="quiz-dot active"></div>
+          <div class="quiz-dot"></div>
+        </div>
+        <button class="btn-quiz-next" id="quizNext2" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-step" id="quizStep3">
+      <p class="quiz-question">Сколько шагов в вашем идеальном ритуале?</p>
+      <div class="quiz-options" style="grid-template-columns:1fr 1fr 1fr;">
+        <button class="quiz-option" data-step="3" data-val="min">
+          <span class="quiz-option-icon">○</span>
+          <span class="quiz-option-text">Минимум</span>
+          <span class="quiz-option-sub">1–2 шага</span>
+        </button>
+        <button class="quiz-option" data-step="3" data-val="mid">
+          <span class="quiz-option-icon">◎</span>
+          <span class="quiz-option-text">Стандартно</span>
+          <span class="quiz-option-sub">3–4 шага</span>
+        </button>
+        <button class="quiz-option" data-step="3" data-val="full">
+          <span class="quiz-option-icon">◉</span>
+          <span class="quiz-option-text">Полный ритуал</span>
+          <span class="quiz-option-sub">5+ шагов</span>
+        </button>
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-quiz-back" id="quizBack3">← Назад</button>
+        <div class="quiz-progress">
+          <div class="quiz-dot"></div>
+          <div class="quiz-dot"></div>
+          <div class="quiz-dot active"></div>
+        </div>
+        <button class="btn-quiz-next" id="quizNext3" disabled>Показать подборку →</button>
+      </div>
+    </div>
+
+    <div class="quiz-step" id="quizResult">
+      <div class="quiz-result">
+        <p style="font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--champagne); margin-bottom:0.8rem;">Ваша подборка готова</p>
+        <p class="quiz-result-title" id="quizResultTitle">Интенсивное увлажнение для сухой кожи</p>
+        <p class="quiz-result-sub" id="quizResultSub">3 средства, идеально подобранных именно для вас</p>
+        <div class="quiz-result-products">
+          <div class="quiz-prod-card">
+            <svg viewBox="0 0 80 100" width="60" fill="none" style="margin:0 auto">
+              <rect x="15" y="8" width="50" height="85" rx="8" fill="rgba(247,237,216,0.12)" stroke="rgba(247,237,216,0.3)" stroke-width="0.7"/>
+              <rect x="25" y="0" width="30" height="10" rx="3" fill="rgba(201,160,106,0.5)"/>
+            </svg>
+            <p class="quiz-prod-name">Гиалуроновая сыворотка</p>
+            <p class="quiz-prod-price">89,90 р.</p>
+          </div>
+          <div class="quiz-prod-card">
+            <svg viewBox="0 0 80 100" width="60" fill="none" style="margin:0 auto">
+              <ellipse cx="40" cy="65" rx="28" ry="30" fill="rgba(247,237,216,0.1)" stroke="rgba(247,237,216,0.3)" stroke-width="0.7"/>
+              <ellipse cx="40" cy="40" rx="16" ry="6" fill="rgba(201,160,106,0.4)"/>
+            </svg>
+            <p class="quiz-prod-name">Ночной крем «Роза»</p>
+            <p class="quiz-prod-price">67,50 р.</p>
+          </div>
+          <div class="quiz-prod-card">
+            <svg viewBox="0 0 80 100" width="60" fill="none" style="margin:0 auto">
+              <rect x="20" y="15" width="40" height="75" rx="6" fill="rgba(247,237,216,0.1)" stroke="rgba(247,237,216,0.3)" stroke-width="0.7"/>
+              <rect x="28" y="8" width="24" height="10" rx="3" fill="rgba(201,160,106,0.4)"/>
+            </svg>
+            <p class="quiz-prod-name">Тонер берёзовый</p>
+            <p class="quiz-prod-price">43,00 р.</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-quiz-next" onclick="document.getElementById('quizStep1').classList.add('active'); document.getElementById('quizResult').classList.remove('active'); document.querySelectorAll('.quiz-option').forEach(o=>o.classList.remove('selected')); document.querySelectorAll('.btn-quiz-next').forEach(b=>b.disabled=true);" style="background:transparent; border:0.5px solid rgba(201,160,106,0.4); color:var(--champagne);">Пройти снова</button>
+          <a href="#products" class="btn-quiz-next" style="display:inline-block; text-decoration:none; background:var(--champagne); color:var(--burgundy);">Смотреть подборку →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LOYALTY ─────────────────────────────────────── -->
+<section class="loyalty-section">
+  <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:5rem; align-items:center; margin-bottom:4rem;">
+    <div>
+      <p class="section-label reveal">Программа</p>
+      <h2 class="section-title reveal reveal-delay-1">Клуб<br><em>KADIS</em></h2>
+    </div>
+    <div>
+      <p class="story-text reveal" style="margin-bottom:0.5rem;">Накапливайте баллы за каждую покупку и получайте эксклюзивные привилегии. 1 рубль = 10 баллов, 100 баллов = 1 рубль скидки.</p>
+      <p class="story-text reveal reveal-delay-1">Участники клуба также получают ранний доступ к новинкам, персональные консультации косметолога и подарки на день рождения.</p>
+    </div>
+  </div>
+  <div class="loyalty-tiers">
+    <div class="tier-card reveal">
+      <div class="tier-highlight"></div>
+      <svg class="tier-gem" viewBox="0 0 48 48" fill="none">
+        <path d="M24 6 L40 18 L34 42 L14 42 L8 18 Z" stroke="#B4B2A9" stroke-width="1" fill="rgba(180,178,169,0.1)"/>
+        <path d="M8 18 L40 18" stroke="#B4B2A9" stroke-width="0.5"/>
+        <path d="M24 6 L8 18 M24 6 L40 18 M8 18 L14 42 M40 18 L34 42 M14 42 L34 42" stroke="#B4B2A9" stroke-width="0.5" opacity="0.4"/>
+      </svg>
+      <p class="tier-name">Pearl</p>
+      <p class="tier-threshold">С первой покупки</p>
+      <ul class="tier-perks">
+        <li class="tier-perk">Скидка 5% на все покупки</li>
+        <li class="tier-perk">Бонусные баллы 1:10</li>
+        <li class="tier-perk">Доступ к акциям клуба</li>
+        <li class="tier-perk">Подарок на день рождения</li>
+      </ul>
+    </div>
+    <div class="tier-card reveal reveal-delay-1">
+      <div class="tier-highlight"></div>
+      <svg class="tier-gem" viewBox="0 0 48 48" fill="none">
+        <path d="M24 4 L42 16 L36 44 L12 44 L6 16 Z" stroke="#C07A8A" stroke-width="1" fill="rgba(192,122,138,0.1)"/>
+        <path d="M6 16 L42 16" stroke="#C07A8A" stroke-width="0.5"/>
+        <path d="M24 4 L6 16 M24 4 L42 16" stroke="#C07A8A" stroke-width="0.5" opacity="0.5"/>
+      </svg>
+      <p class="tier-name">Rose</p>
+      <p class="tier-threshold">От 300 р. в год</p>
+      <ul class="tier-perks">
+        <li class="tier-perk">Скидка 8% на все покупки</li>
+        <li class="tier-perk">Двойные баллы в праздники</li>
+        <li class="tier-perk">Бесплатная доставка</li>
+        <li class="tier-perk">Мини-сет в подарок ко дню рождения</li>
+      </ul>
+    </div>
+    <div class="tier-card featured-tier reveal reveal-delay-2">
+      <div class="tier-highlight"></div>
+      <svg class="tier-gem" viewBox="0 0 48 48" fill="none">
+        <path d="M24 3 L44 15 L38 45 L10 45 L4 15 Z" stroke="#C9A06A" stroke-width="1" fill="rgba(201,160,106,0.15)"/>
+        <path d="M4 15 L44 15" stroke="#C9A06A" stroke-width="0.8"/>
+        <path d="M24 3 L4 15 M24 3 L44 15 M4 15 L10 45 M44 15 L38 45 M10 45 L38 45 M24 3 L24 45" stroke="#C9A06A" stroke-width="0.5" opacity="0.6"/>
+      </svg>
+      <p class="tier-name" style="color:var(--champagne)">Gold</p>
+      <p class="tier-threshold" style="color:rgba(201,160,106,0.6)">От 800 р. в год</p>
+      <ul class="tier-perks">
+        <li class="tier-perk">Скидка 12% постоянно</li>
+        <li class="tier-perk">Тройные баллы всегда</li>
+        <li class="tier-perk">Персональный консультант</li>
+        <li class="tier-perk">Ранний доступ к новинкам</li>
+        <li class="tier-perk">Люкс-набор на день рождения</li>
+      </ul>
+    </div>
+    <div class="tier-card reveal reveal-delay-3">
+      <div class="tier-highlight"></div>
+      <svg class="tier-gem" viewBox="0 0 48 48" fill="none">
+        <polygon points="24,2 30,16 46,16 33,26 38,42 24,32 10,42 15,26 2,16 18,16" stroke="#888780" stroke-width="1" fill="rgba(136,135,128,0.08)"/>
+        <polygon points="24,2 30,16 46,16 33,26 38,42 24,32 10,42 15,26 2,16 18,16" stroke="#888780" stroke-width="0.4" fill="none" transform="scale(0.7) translate(10.3,10.3)"/>
+      </svg>
+      <p class="tier-name">Platinum</p>
+      <p class="tier-threshold">От 2000 р. в год</p>
+      <ul class="tier-perks">
+        <li class="tier-perk">Скидка 18% + кэшбэк</li>
+        <li class="tier-perk">Приоритетная доставка 24ч</li>
+        <li class="tier-perk">Закрытые мероприятия</li>
+        <li class="tier-perk">Индивидуальный рецептурный уход</li>
+        <li class="tier-perk">VIP-набор + открытка от бренда</li>
+      </ul>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:2.5rem;" class="reveal">
+    <a href="#" class="btn-primary" style="display:inline-flex; gap:.8rem;">
+      Вступить в клуб бесплатно
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- ─── BLOG ─────────────────────────────────────────── -->
+<section class="blog-section">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:0;">
+    <div>
+      <p class="section-label reveal">Журнал</p>
+      <h2 class="section-title reveal reveal-delay-1" style="margin-bottom:0">Красота &amp; <em>советы</em></h2>
+    </div>
+    <a href="#" class="btn-primary reveal" style="display:inline-flex; gap:.8rem; margin-bottom:0.5rem;">
+      Все статьи
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+  <div class="blog-grid">
+    <div class="blog-featured reveal">
+      <div class="blog-featured-img">
+        <div class="blog-featured-img-bg" style="width:100%;height:100%;background:linear-gradient(135deg,#E8C4C4 0%,#8B4356 60%,#3D1A22 100%);"></div>
+        <div class="blog-featured-content">
+          <span class="blog-cat">Уход за кожей</span>
+          <h3 class="blog-title-lg">Утренний ритуал за 10 минут: как получить сияние без макияжа</h3>
+          <p class="blog-meta">14 мая 2025 · 5 мин. чтения</p>
+        </div>
+      </div>
+    </div>
+    <div class="blog-list reveal reveal-delay-1">
+      <div class="blog-list-item">
+        <div class="blog-list-img">
+          <div class="blog-list-img-inner" style="background:linear-gradient(135deg,#C9A06A,#3D1A22);height:100%;"></div>
+        </div>
+        <div>
+          <p class="blog-list-cat">Ингредиенты</p>
+          <p class="blog-list-title">Гиалуроновая кислота: что нужно знать перед покупкой</p>
+          <p class="blog-list-meta">10 мая · 4 мин.</p>
+        </div>
+      </div>
+      <div class="blog-list-item">
+        <div class="blog-list-img">
+          <div class="blog-list-img-inner" style="background:linear-gradient(135deg,#EAF3DE,#3D6B2E);height:100%;"></div>
+        </div>
+        <div>
+          <p class="blog-list-cat">Эко-красота</p>
+          <p class="blog-list-title">Почему натуральная косметика — это не просто тренд</p>
+          <p class="blog-list-meta">7 мая · 6 мин.</p>
+        </div>
+      </div>
+      <div class="blog-list-item">
+        <div class="blog-list-img">
+          <div class="blog-list-img-inner" style="background:linear-gradient(135deg,#F7EDD8,#C07A8A);height:100%;"></div>
+        </div>
+        <div>
+          <p class="blog-list-cat">Советы</p>
+          <p class="blog-list-title">SPF круглый год: почему это важно даже зимой в Беларуси</p>
+          <p class="blog-list-meta">3 мая · 3 мин.</p>
+        </div>
+      </div>
+      <div class="blog-list-item">
+        <div class="blog-list-img">
+          <div class="blog-list-img-inner" style="background:linear-gradient(135deg,#3D1A22,#C07A8A);height:100%;"></div>
+        </div>
+        <div>
+          <p class="blog-list-cat">Рейтинг</p>
+          <p class="blog-list-title">Топ-5 средств для восстановления кожи после зимы</p>
+          <p class="blog-list-meta">29 апр. · 5 мин.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MOBILE MENU ─────────────────────────────────── -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-overlay" id="mobileOverlay"></div>
+  <div class="mobile-menu-panel">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <ul class="mobile-nav-links">
+      <li><a href="#categories">Каталог</a></li>
+      <li><a href="#products">Новинки</a></li>
+      <li><a href="#story">О нас</a></li>
+      <li><a href="#">Акции</a></li>
+      <li><a href="#">Блог</a></li>
+      <li><a href="#">Клуб KADIS</a></li>
+    </ul>
+    <div class="mobile-menu-footer">
+      <div class="mobile-contacts">
+        <div>+375 (29) 123-45-67</div>
+        <div>info@kadis.by</div>
+        <div style="margin-top:.5rem; font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; color:var(--champagne);">Пн–Пт 9:00–20:00 · Сб 10:00–18:00</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CART SIDEBAR ────────────────────────────────── -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <span class="cart-title">Ваша корзина</span>
+    <button class="cart-close" id="cartClose">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">◇</div>
+      <p class="cart-empty-text">Ваша корзина пуста.<br>Откройте каталог и выберите<br>средства специально для вас.</p>
+      <a href="#products" class="btn-primary" style="margin-top:2rem;display:inline-flex;gap:.6rem;" onclick="closeSidebar()">
+        Перейти в каталог
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div id="cartItems" style="display:none;">
+      <!-- Cart items rendered by JS -->
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-promo">
+      <input type="text" class="cart-promo-input" placeholder="Промокод" id="promoInput">
+      <button class="cart-promo-btn" id="promoBtn">Применить</button>
+    </div>
+    <div class="cart-total-row"><span>Сумма</span><span id="cartSubtotal">0 р.</span></div>
+    <div class="cart-total-row"><span>Доставка</span><span style="color:#3D6B2E;">Бесплатно</span></div>
+    <div class="cart-total-main">
+      <span class="cart-total-label">Итого</span>
+      <span class="cart-total-price" id="cartTotal">0 р.</span>
+    </div>
+    <button class="cart-checkout-btn">Оформить заказ →</button>
+  </div>
+</div>
+
+<!-- ─── DISCOUNT POPUP ──────────────────────────────── -->
+<div class="popup-overlay" id="discountPopup">
+  <div class="popup-box">
+    <button class="popup-close" id="popupClose">✕</button>
+    <div class="popup-left">
+      <div class="popup-left-decor"></div>
+      <div class="popup-left-decor2"></div>
+      <div class="popup-discount">-10%</div>
+      <div class="popup-off">На первый заказ</div>
+      <div class="popup-subtitle">Только для новых клиентов KADIS</div>
+    </div>
+    <div class="popup-right">
+      <div>
+        <p class="popup-title">Получите скидку на первый заказ</p>
+        <p class="popup-desc">Введите email — и мы пришлём промокод на 10% скидки прямо сейчас. Действителен 48 часов.</p>
+      </div>
+      <input type="email" class="popup-input" placeholder="Ваш email" id="popupEmail">
+      <button class="popup-btn" id="popupSubmit">Получить промокод</button>
+      <p class="popup-skip" id="popupSkip">Нет, спасибо — продолжить без скидки</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PRELOADER ───────────────────────────────────── -->
+<div class="preloader" id="preloader">
+  <div class="preloader-logo">KAD<span>I</span>S</div>
+  <div class="preloader-bar-wrap"><div class="preloader-bar" id="preloaderBar"></div></div>
+  <div class="preloader-text">Загрузка</div>
+</div>
+
+<!-- ─── BACK TO TOP ─────────────────────────────────── -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<!-- ─── COOKIE BANNER ───────────────────────────────── -->
+<div class="cookie-banner" id="cookieBanner">
+  <p class="cookie-text">Мы используем файлы cookie для улучшения работы сайта и персонализации контента. Продолжая использование, вы соглашаетесь с нашей <a href="#">политикой cookies</a>.</p>
+  <div class="cookie-actions">
+    <button class="cookie-accept" id="cookieAccept">Принять</button>
+    <button class="cookie-decline" id="cookieDecline">Отклонить</button>
+  </div>
+</div>
+
+<!-- ─── WISHLIST TOAST ──────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<!-- ─── FOOTER ──────────────────────────────────────── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">KAD<span>I</span>S</div>
+      <p class="footer-about">Премиальная натуральная косметика, созданная с любовью в Беларуси. Чистые ингредиенты, честные составы, видимые результаты.</p>
+      <div class="footer-socials">
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </div>
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+        </div>
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 22.43.36a9 9 0 0 1-2.88 1.1A4.52 4.52 0 0 0 11.5 8.5 12.82 12.82 0 0 1 1.64 3.16a4.51 4.51 0 0 0 1.4 6.03A4.5 4.5 0 0 1 1 8.75v.06a4.52 4.52 0 0 0 3.63 4.43 4.5 4.5 0 0 1-2.04.08 4.53 4.53 0 0 0 4.22 3.14A9.05 9.05 0 0 1 0 17.54a12.8 12.8 0 0 0 6.92 2.03c8.3 0 12.84-6.87 12.84-12.83 0-.2 0-.39-.01-.58A9.17 9.17 0 0 0 23 3z"/></svg>
+        </div>
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Каталог</p>
+      <ul class="footer-links">
+        <li><a href="#">Уход за лицом</a></li>
+        <li><a href="#">Уход за телом</a></li>
+        <li><a href="#">Декоративная</a></li>
+        <li><a href="#">Уход за волосами</a></li>
+        <li><a href="#">Новинки</a></li>
+        <li><a href="#">Акции</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Информация</p>
+      <ul class="footer-links">
+        <li><a href="#">О компании</a></li>
+        <li><a href="#">Доставка и оплата</a></li>
+        <li><a href="#">Возврат товара</a></li>
+        <li><a href="#">Сертификаты</a></li>
+        <li><a href="#">Блог</a></li>
+        <li><a href="#">Контакты</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Контакты</p>
+      <div class="footer-contact-item">
+        <svg class="footer-contact-icon" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="footer-contact-text">г. Минск, пр. Независимости, 58, оф. 12</span>
+      </div>
+      <div class="footer-contact-item">
+        <svg class="footer-contact-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.07 6.07l.91-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="footer-contact-text">+375 (29) 123-45-67<br>+375 (17) 234-56-78</span>
+      </div>
+      <div class="footer-contact-item">
+        <svg class="footer-contact-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span class="footer-contact-text">info@kadis.by</span>
+      </div>
+      <div class="footer-contact-item">
+        <svg class="footer-contact-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="footer-contact-text">Пн–Пт: 9:00–20:00<br>Сб: 10:00–18:00</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 KADIS. Все права защищены. УНП 123456789</p>
+    <div class="footer-bottom-links">
+      <a href="#">Политика конфиденциальности</a>
+      <a href="#">Публичная оферта</a>
+      <a href="#">Карта сайта</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   KADIS — Full site JS
+══════════════════════════════════════════════════════ */
+
+/* ── PRELOADER ─────────────────────────────────────── */
+const preloader = document.getElementById('preloader');
+const bar = document.getElementById('preloaderBar');
+let prog = 0;
+const loadTimer = setInterval(() => {
+  prog += Math.random() * 18 + 4;
+  if (prog >= 100) { prog = 100; clearInterval(loadTimer); }
+  bar.style.width = prog + '%';
+  if (prog === 100) setTimeout(() => preloader.classList.add('hidden'), 350);
+}, 80);
+
+/* ── CUSTOM CURSOR ─────────────────────────────────── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.product-card,.gift-card,.cat-card,.blog-list-item,.blog-featured').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width = '60px'; ring.style.height = '60px'; ring.style.borderColor = 'rgba(201,160,106,0.7)'; cursor.style.opacity = '0'; });
+  el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(201,160,106,0.5)'; cursor.style.opacity = '1'; });
+});
+
+/* ── SCROLL REVEAL ─────────────────────────────────── */
+const reveals = document.querySelectorAll('.reveal');
+const revealIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => revealIO.observe(el));
+
+/* ── NAV: SHRINK + BURGER ──────────────────────────── */
+const mainNav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  mainNav.style.padding = window.scrollY > 60 ? '0.7rem 4rem' : '1.2rem 4rem';
+  // back to top
+  const bt = document.getElementById('backTop');
+  if (window.scrollY > 500) bt.classList.add('visible'); else bt.classList.remove('visible');
+});
+
+// Add burger to nav (mobile)
+const navActions = document.querySelector('.nav-actions');
+const burger = document.createElement('div');
+burger.className = 'nav-burger';
+burger.id = 'navBurger';
+burger.innerHTML = '<span></span><span></span><span></span>';
+navActions.appendChild(burger);
+
+/* ── MOBILE MENU ───────────────────────────────────── */
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileOverlay = document.getElementById('mobileOverlay');
+const mobileClose = document.getElementById('mobileClose');
+burger.addEventListener('click', () => mobileMenu.classList.add('open'));
+mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+mobileOverlay.addEventListener('click', () => mobileMenu.classList.remove('open'));
+document.querySelectorAll('.mobile-nav-links a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+/* ── CART STATE ────────────────────────────────────── */
+let cart = [];
+const cartSidebar  = document.getElementById('cartSidebar');
+const cartOverlay  = document.getElementById('cartOverlay');
+const cartClose    = document.getElementById('cartClose');
+const cartEmpty    = document.getElementById('cartEmpty');
+const cartItemsEl  = document.getElementById('cartItems');
+const cartFooter   = document.getElementById('cartFooter');
+const cartBody     = document.getElementById('cartBody');
+
+function openCart()  { cartSidebar.classList.add('open'); cartOverlay.classList.add('open'); }
+function closeSidebar() { cartSidebar.classList.remove('open'); cartOverlay.classList.remove('open'); }
+cartClose.addEventListener('click', closeSidebar);
+cartOverlay.addEventListener('click', closeSidebar);
+document.querySelector('.nav-cart-btn').addEventListener('click', openCart);
+
+function renderCart() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.querySelector('.nav-cart-btn').textContent = `Корзина (${count})`;
+  if (cart.length === 0) {
+    cartEmpty.style.display = 'flex'; cartItemsEl.style.display = 'none'; cartFooter.style.display = 'none';
+  } else {
+    cartEmpty.style.display = 'none'; cartItemsEl.style.display = 'block'; cartFooter.style.display = 'block';
+    cartItemsEl.innerHTML = cart.map((item, idx) => `
+      <div class="cart-item">
+        <div class="cart-item-img">
+          <svg viewBox="0 0 70 80" width="40" fill="none">
+            <rect x="10" y="8" width="50" height="65" rx="7" fill="${item.bg}" stroke="rgba(168,130,62,0.3)" stroke-width="0.7"/>
+            <rect x="22" y="2" width="26" height="9" rx="3" fill="rgba(201,160,106,0.5)"/>
+          </svg>
+        </div>
+        <div>
+          <p class="cart-item-brand">${item.brand}</p>
+          <p class="cart-item-name">${item.name}</p>
+          <div class="cart-item-qty">
+            <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;">
+          <span class="cart-item-price">${(item.price * item.qty).toFixed(2)} р.</span>
+          <button class="cart-item-remove" onclick="removeItem(${idx})">✕</button>
+        </div>
+      </div>`).join('');
+    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartSubtotal').textContent = sub.toFixed(2) + ' р.';
+    document.getElementById('cartTotal').textContent = sub.toFixed(2) + ' р.';
+  }
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+function removeItem(idx) { cart.splice(idx, 1); renderCart(); }
+
+// Add to cart from product cards
+const products = [
+  { name: 'Восстанавливающая сыворотка', brand: 'Kadis Paris', price: 89.90, bg: '#E8C4C4' },
+  { name: 'Ночной крем «Бархатная роза»', brand: 'Kadis',        price: 67.50, bg: '#D4AFA8' },
+  { name: 'Масло для тела с арганом',     brand: 'Kadis Gold',   price: 54.90, bg: '#F7EDD8' },
+  { name: 'Тонер с экстрактом берёзы',    brand: 'Kadis Bio',    price: 43.00, bg: '#3D1A22' },
+];
+document.querySelectorAll('.product-quick').forEach((btn, idx) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const p = products[idx] || products[0];
+    const found = cart.find(c => c.name === p.name);
+    if (found) found.qty++;
+    else cart.push({ ...p, qty: 1 });
+    renderCart();
+    openCart();
+    showToast(`«${p.name}» добавлено в корзину`);
+  });
+});
+
+// Gift cards add to cart
+document.querySelectorAll('.gift-btn').forEach((btn, idx) => {
+  const gifts = [
+    { name: 'Набор «Романтический вечер»', brand: 'Kadis Sets', price: 149.90, bg: '#E8C4C4' },
+    { name: 'Набор «Золотой уход»',         brand: 'Kadis Gold', price: 189.00, bg: '#F7EDD8' },
+    { name: 'Набор «СПА дома»',             brand: 'Kadis Spa',  price: 125.50, bg: '#3D1A22' },
+    { name: 'Набор «Эко-лаборатория»',      brand: 'Kadis Bio',  price: 98.00,  bg: '#EAF3DE' },
+    { name: 'Набор «С любовью к маме»',     brand: 'Kadis',      price: 215.00, bg: '#E8C4C4' },
+  ];
+  btn.addEventListener('click', () => {
+    const g = gifts[idx] || gifts[0];
+    const found = cart.find(c => c.name === g.name);
+    if (found) found.qty++;
+    else cart.push({ ...g, qty: 1 });
+    renderCart();
+    openCart();
+    showToast(`«${g.name}» добавлено в корзину`);
+  });
+});
+
+/* ── PROMO CODE ────────────────────────────────────── */
+const promoCodes = { 'LUMIERE10': 10, 'WELCOME15': 15, 'BEAUTY20': 20 };
+document.getElementById('promoBtn').addEventListener('click', () => {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  const disc = promoCodes[code];
+  if (disc) {
+    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const final = (sub * (1 - disc / 100)).toFixed(2);
+    document.getElementById('cartTotal').textContent = final + ' р.';
+    document.getElementById('cartTotal').style.color = '#3D6B2E';
+    showToast(`Промокод применён — скидка ${disc}%!`);
+  } else {
+    showToast('Неверный промокод');
+  }
+});
+
+/* ── WISHLIST HEARTS ───────────────────────────────── */
+document.querySelectorAll('.nav-icon').forEach(icon => {
+  if (icon.querySelector('path[d*="20.84"]')) {
+    icon.addEventListener('click', () => showToast('Список желаний открыт'));
+  }
+});
+
+/* ── TOAST ─────────────────────────────────────────── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ── FILTER BUTTONS ────────────────────────────────── */
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    showToast(`Фильтр: ${this.textContent}`);
+  });
+});
+
+/* ── NEWSLETTER ────────────────────────────────────── */
+const newsBtn = document.querySelector('.newsletter-btn');
+if (newsBtn) {
+  newsBtn.addEventListener('click', () => {
+    const inp = document.querySelector('.newsletter-input');
+    if (inp.value.includes('@')) {
+      newsBtn.textContent = '✓ Подписано!';
+      newsBtn.style.background = '#3D6B2E';
+      inp.value = '';
+      showToast('Промокод отправлен на ваш email!');
+    } else {
+      inp.style.outline = '1.5px solid #8B4356';
+      setTimeout(() => inp.style.outline = '', 1500);
+    }
+  });
+}
+
+/* ── SKIN QUIZ ─────────────────────────────────────── */
+const quizAnswers = {};
+function goToStep(from, to) {
+  document.getElementById('quizStep' + from).classList.remove('active');
+  const next = document.getElementById(to);
+  if (next) next.classList.add('active');
+}
+
+document.querySelectorAll('.quiz-option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    const step = this.dataset.step;
+    this.closest('.quiz-options').querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+    quizAnswers[step] = this.dataset.val;
+    const nextBtn = document.getElementById('quizNext' + step);
+    if (nextBtn) nextBtn.disabled = false;
+  });
+});
+
+document.getElementById('quizNext1').addEventListener('click', () => goToStep(1, 'quizStep2'));
+document.getElementById('quizNext2').addEventListener('click', () => goToStep(2, 'quizStep3'));
+document.getElementById('quizBack2').addEventListener('click', () => goToStep(2, 'quizStep1'));
+document.getElementById('quizBack3').addEventListener('click', () => goToStep(3, 'quizStep2'));
+
+document.getElementById('quizNext3').addEventListener('click', () => {
+  // Build result title based on answers
+  const skinMap = { dry: 'сухой', oily: 'жирной', combo: 'комбинированной', sensitive: 'чувствительной' };
+  const goalMap = { hydra: 'Интенсивное увлажнение', 'anti-age': 'Антивозрастной ритуал', glow: 'Сияние и выравнивание тона', acne: 'Чистота и матирование' };
+  const skin = skinMap[quizAnswers[1]] || 'вашей';
+  const goal = goalMap[quizAnswers[2]] || 'Персональный уход';
+  document.getElementById('quizResultTitle').textContent = `${goal} для ${skin} кожи`;
+  document.getElementById('quizResultSub').textContent = '3 средства, идеально подобранных именно для вас';
+  goToStep(3, 'quizResult');
+});
+
+/* ── GIFT SETS DRAG SCROLL ─────────────────────────── */
+const track = document.getElementById('giftsTrack');
+if (track) {
+  let isDown = false, startX, scrollLeft;
+  track.addEventListener('mousedown', e => { isDown = true; track.style.cursor = 'grabbing'; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft; });
+  track.addEventListener('mouseleave', () => { isDown = false; track.style.cursor = 'grab'; });
+  track.addEventListener('mouseup', () => { isDown = false; track.style.cursor = 'grab'; });
+  track.addEventListener('mousemove', e => { if (!isDown) return; e.preventDefault(); const x = e.pageX - track.offsetLeft; track.scrollLeft = scrollLeft - (x - startX) * 1.2; });
+}
+
+/* ── DISCOUNT POPUP ────────────────────────────────── */
+const popup = document.getElementById('discountPopup');
+setTimeout(() => { popup.classList.add('open'); }, 5000);
+document.getElementById('popupClose').addEventListener('click', () => popup.classList.remove('open'));
+document.getElementById('popupSkip').addEventListener('click', () => popup.classList.remove('open'));
+popup.addEventListener('click', e => { if (e.target === popup) popup.classList.remove('open'); });
+document.getElementById('popupSubmit').addEventListener('click', () => {
+  const email = document.getElementById('popupEmail').value;
+  if (email.includes('@')) {
+    popup.classList.remove('open');
+    showToast('Промокод WELCOME10 отправлен на ваш email!');
+  } else {
+    document.getElementById('popupEmail').style.outline = '1.5px solid #8B4356';
+    setTimeout(() => document.getElementById('popupEmail').style.outline = '', 1500);
+  }
+});
+
+/* ── COOKIE BANNER ─────────────────────────────────── */
+setTimeout(() => { document.getElementById('cookieBanner').classList.add('show'); }, 2500);
+document.getElementById('cookieAccept').addEventListener('click', () => { document.getElementById('cookieBanner').style.transform = 'translateY(100%)'; });
+document.getElementById('cookieDecline').addEventListener('click', () => { document.getElementById('cookieBanner').style.transform = 'translateY(100%)'; });
+
+/* ── RESPONSIVE: HIDE CURSOR ON MOBILE ─────────────── */
+if ('ontouchstart' in window) { cursor.style.display = 'none'; ring.style.display = 'none'; }
+
+/* ── RESPONSIVE CSS (injected) ─────────────────────── */
+const respStyle = document.createElement('style');
+respStyle.textContent = `
+  @media (max-width: 1100px) {
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+    .loyalty-tiers { grid-template-columns: 1fr 1fr; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .blog-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    .story-stats { flex-wrap: wrap; gap: 2rem; }
+  }
+  @media (max-width: 860px) {
+    nav { padding: 1rem 1.5rem !important; }
+    .nav-links { display: none; }
+    .nav-burger { display: flex; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-right { height: 360px; }
+    .hero-left { padding: 7rem 2rem 3rem; }
+    .hero-title { font-size: 2.8rem; }
+    .section { padding: 4rem 1.5rem; }
+    .gifts-section { padding: 4rem 0 4rem 1.5rem; }
+    .gifts-header { padding-right: 1.5rem; }
+    .categories-grid { grid-template-columns: 1fr; }
+    .cat-card { min-height: 240px; }
+    .story-section { grid-template-columns: 1fr; }
+    .story-visual { min-height: 280px; }
+    .ingredients-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .newsletter-section { grid-template-columns: 1fr; gap: 2rem; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .loyalty-tiers { grid-template-columns: 1fr; }
+    .blog-list { grid-template-columns: 1fr; }
+    .blog-featured-img { height: 320px; }
+    .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .cookie-banner { padding: 1.2rem 1.5rem; flex-direction: column; }
+    .cart-sidebar { width: 100%; right: -100%; }
+    .popup-box { grid-template-columns: 1fr; max-width: 340px; }
+    .popup-left { min-height: 160px; padding: 2rem; }
+    .popup-discount { font-size: 3rem; }
+    .trust-bar { flex-direction: column; align-items: flex-start; gap: 0.8rem; padding: 1.2rem 1.5rem; }
+    .story-stats { gap: 1.5rem; }
+    .quiz-result-products { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 2.2rem; }
+    .section-title { font-size: 2rem; }
+    .products-grid { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+    .ingredients-grid { grid-template-columns: 1fr; }
+    .quiz-result-products { grid-template-columns: 1fr; }
+    .footer-bottom-links { flex-direction: column; gap: 0.8rem; }
+  }
+`;
+document.head.appendChild(respStyle);
+
+renderCart();
+</script>
+</body>
+</html>

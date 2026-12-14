@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Deny direct access to sensitive configuration, database dumps, and source files
+    RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|.*\.(sql|zip|sh|md)|(storage|database|app|bootstrap|config|routes|vendor)/) - [F,L,NC]
+
+    # Redirect all traffic to the public/ folder internally
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

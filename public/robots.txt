@@ -1,0 +1,21 @@
+User-agent: *
+Disallow: /admin
+Disallow: /profile
+Disallow: /checkout
+Disallow: /api/
+Disallow: /login
+Disallow: /auth/
+Disallow: /*?search=
+Disallow: /*?sort=
+Disallow: /*?order=
+Disallow: /*?limit=
+
+Allow: /delivery
+Allow: /returns
+Allow: /contacts
+Allow: /about
+Allow: /certificates
+Allow: /catalog
+Allow: /product/
+
+Sitemap: https://kadis.by/sitemap.xml

@@ -1,3 +1,5 @@
+import { initAll3DScenes } from './scenes3d';
+
 // CSRF Setup for Axios / Fetch
 const getCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
@@ -84,9 +86,9 @@ window.showToast = function(message, type = 'default') {
     toast.textContent = message;
     toast.className = 'toast show';
     if (type === 'error') {
-        toast.style.background = '#9E3F47';
+        toast.style.background = '#8B4356';
     } else {
-        toast.style.background = '#141413';
+        toast.style.background = 'var(--burgundy)';
     }
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => {
@@ -115,17 +117,7 @@ window.loadCart = async function() {
 window.renderCart = function() {
     const cartCountElements = document.querySelectorAll('.nav-cart-count');
     cartCountElements.forEach(el => {
-        if (el.classList.contains('header-badge')) {
-            if (cartData.totals.count > 0) {
-                el.textContent = cartData.totals.count;
-                el.style.display = 'inline-flex';
-            } else {
-                el.textContent = '0';
-                el.style.display = 'none';
-            }
-        } else {
-            el.textContent = cartData.totals.count > 0 ? `(${cartData.totals.count})` : '';
-        }
+        el.textContent = cartData.totals.count > 0 ? `(${cartData.totals.count})` : '';
     });
 
     const cartBody = document.getElementById('cartBody');
@@ -136,8 +128,8 @@ window.renderCart = function() {
     if (cartData.items.length === 0) {
         cartBody.innerHTML = `
             <div class="cart-empty">
-                <div class="cart-empty-icon" style="display:flex; justify-content:center; margin-bottom:14px;">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                <div class="cart-empty-icon" style="display:flex; justify-content:center; margin-bottom:12px;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--champagne)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -159,16 +151,16 @@ window.renderCart = function() {
         const qty = item.qty;
         return `
             <div class="cart-item">
-                <div class="cart-item-img">
-                    ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${name}" onerror="this.style.display='none'" style="max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;">` : `
-                    <svg viewBox="0 0 70 80" width="32" fill="none">
-                        <rect x="14" y="12" width="42" height="58" rx="4" fill="#EAE7E0" stroke="#251216" stroke-width="1"/>
-                        <rect x="24" y="4" width="22" height="8" rx="2" fill="#251216"/>
+                <div class="cart-item-img" style="width: 56px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(168,130,62,0.05); border-radius: 6px; overflow: hidden; padding: 4px;">
+                    ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${name}" onerror="this.style.display='none'" style="max-width: 100%; max-height: 100%; object-fit: contain;">` : `
+                    <svg viewBox="0 0 70 80" width="36" fill="none">
+                        <rect x="10" y="8" width="50" height="65" rx="7" fill="#E8C4C4" stroke="rgba(168,130,62,0.3)" stroke-width="0.7"/>
+                        <rect x="22" y="2" width="26" height="9" rx="3" fill="rgba(201,160,106,0.5)"/>
                     </svg>`}
                 </div>
-                <div style="min-width: 0;">
+                <div>
                     <p class="cart-item-brand">${brand}</p>
-                    <p class="cart-item-name" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${name}</p>
+                    <p class="cart-item-name" style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${name}</p>
                     <div class="cart-item-qty">
                         <button class="qty-btn" onclick="updateCartQty('${itemKey}', ${qty - 1})">−</button>
                         <span class="qty-num">${qty}</span>
@@ -177,7 +169,7 @@ window.renderCart = function() {
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:flex-end;">
                     <span class="cart-item-price">${formatPrice(item.price * qty)}</span>
-                    <button class="cart-item-remove" onclick="removeCartItem('${itemKey}')" aria-label="Удалить">✕</button>
+                    <button class="cart-item-remove" onclick="removeCartItem('${itemKey}')">✕</button>
                 </div>
             </div>
         `;
@@ -204,15 +196,6 @@ window.renderCart = function() {
     const finalTotal = cartData.totals.total_promo !== undefined ? cartData.totals.total_promo : (cartData.totals.subtotal - discountVal);
     const totalEl = document.getElementById('cartTotal');
     if (totalEl) totalEl.textContent = formatPrice(Math.max(0, finalTotal));
-};
-
-window.toggleHeaderSearch = function() {
-    const bar = document.getElementById('headerSearchDropdown');
-    if (!bar) return;
-    bar.classList.toggle('open');
-    if (bar.classList.contains('open')) {
-        setTimeout(() => document.getElementById('headerSearchInput')?.focus(), 60);
-    }
 };
 
 window.toggleMobileMenu = function() {
@@ -713,23 +696,23 @@ window.renderWishlist = async function() {
                     const safeName = escapeHtml(p.name);
                     const safeImg = p.image ? escapeHtml(p.image) : '';
                     return `
-                        <div class="cart-item" style="align-items:center; padding:1rem 0; border-bottom:1px solid var(--hairline);">
-                            <div style="width:58px; height:58px; background:var(--bg-media); display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; flex-shrink:0; padding:6px;" onclick="closeWishlistAndOpenQV(${p.id})">
-                                ${safeImg ? `<img src="${safeImg}" alt="${safeName}" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; mix-blend-mode:multiply;">` : `
-                                <svg style="width:26px; height:36px; fill:none;" viewBox="0 0 160 220">
-                                    <rect x="44" y="34" width="72" height="152" rx="8" fill="#EAE7E0" stroke="#251216" stroke-width="2"/>
-                                    <rect x="58" y="84" width="44" height="44" fill="#FFFFFF" rx="2" stroke="#251216" stroke-width="1"/>
+                        <div class="cart-item" style="align-items:center; padding:1.2rem 0; border-bottom:0.5px solid rgba(168,130,62,0.15);">
+                            <div style="width:50px; height:50px; background:rgba(168,130,62,0.06); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; flex-shrink:0;" onclick="closeWishlistAndOpenQV(${p.id})">
+                                ${safeImg ? `<img src="${safeImg}" alt="${safeName}" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain;">` : `
+                                <svg style="width:25px; height:35px; fill:none; stroke:currentColor; stroke-width:0.5;" viewBox="0 0 160 220">
+                                    <rect x="40" y="30" width="80" height="160" rx="14" fill="#e8c4c4" stroke="#C07A8A" stroke-width="0.8"/>
+                                    <rect x="55" y="80" width="50" height="40" fill="#FAF5EF" rx="2" stroke="#A8823E" stroke-width="0.4"/>
                                 </svg>`}
                             </div>
                             <div class="cart-item-info" style="min-width:0; flex:1;">
-                                <h4 class="cart-item-name" style="cursor:pointer; margin-bottom:0.25rem;" onclick="closeWishlistAndOpenQV(${p.id})">${safeName}</h4>
-                                <p class="cart-item-price" style="font-size:0.82rem;">${formatPrice(p.price)}</p>
+                                <h4 class="cart-item-name" style="cursor:pointer;" onclick="closeWishlistAndOpenQV(${p.id})">${safeName}</h4>
+                                <p class="cart-item-price" style="font-size:0.75rem;">${formatPrice(p.price)}</p>
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:0.45rem; align-items:flex-end;">
-                                <button onclick="event.stopPropagation(); toggleWishlistItem(${p.id}, this)" class="wishlist-toggle-btn in-wishlist" data-id="${p.id}" style="background:none; border:none; cursor:pointer; color:var(--ink-faint);" title="Удалить">
+                            <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+                                <button onclick="event.stopPropagation(); toggleWishlistItem(${p.id}, this)" class="wishlist-toggle-btn in-wishlist" data-id="${p.id}" style="background:none; border:none; cursor:pointer; color:#8B4356;" title="Удалить">
                                     ✕
                                 </button>
-                                <button onclick="event.stopPropagation(); addToCart(${p.id}, null); toggleWishlist();" style="background:var(--accent); border:1px solid var(--accent); color:#fff; font-family:var(--sans); font-size:0.62rem; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; padding:0.42rem 0.7rem; cursor:pointer; border-radius:4px; transition:background 0.2s;">
+                                <button onclick="event.stopPropagation(); addToCart(${p.id}, null); toggleWishlist();" style="background:none; border:0.5px solid var(--burgundy); color:var(--burgundy); font-family:var(--sans); font-size:0.6rem; letter-spacing:0.05em; text-transform:uppercase; padding:0.4rem 0.6rem; cursor:pointer; border-radius:3px; transition:all 0.2s;" onmouseover="this.style.background='var(--burgundy)'; this.style.color='#fff';" onmouseout="this.style.background='none'; this.style.color='var(--burgundy)';">
                                     В корзину
                                 </button>
                             </div>
@@ -757,51 +740,86 @@ window.closeWishlistAndOpenQV = function(productId) {
 
 // ─── INITIALIZATION ───────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+    // 0. Initialize Three.js 3D luxury scenes
+    initAll3DScenes();
+
     // 1. Load cart data
     loadCart();
     loadWishlistIds();
 
-    // 2. Custom premium cursor
+    // 2. Silky compositor-only custom cursor (requestAnimationFrame lerp)
     const cursor = document.getElementById('cursor');
     const cursorRing = document.getElementById('cursorRing');
-    
-    if (cursor && cursorRing) {
+
+    if (cursor && cursorRing && !reducedMotion && !isCoarsePointer) {
+        let mouseX = -100, mouseY = -100;
+        let ringX = -100, ringY = -100;
+        let cursorActive = false;
+
         document.addEventListener('mousemove', (e) => {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            
-            // Subtle smoothing delay for outer cursor ring
-            setTimeout(() => {
-                cursorRing.style.left = e.clientX + 'px';
-                cursorRing.style.top = e.clientY + 'px';
-            }, 50);
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            if (!cursorActive) {
+                cursorActive = true;
+                ringX = mouseX;
+                ringY = mouseY;
+                cursor.classList.add('is-active');
+                cursorRing.classList.add('is-active');
+            }
+            cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+            cursorActive = false;
+            cursor.classList.remove('is-active');
+            cursorRing.classList.remove('is-active');
         });
 
-        // Hover scale effects on interactive elements
-        document.querySelectorAll('a, button, .quiz-option, .product-card').forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                cursorRing.style.transform = 'translate(-50%, -50%) scale(1.5)';
-                cursorRing.style.borderColor = 'var(--champagne)';
-            });
-            el.addEventListener('mouseleave', () => {
-                cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
-                cursorRing.style.borderColor = 'rgba(201,160,106,0.5)';
-            });
+        const tickCursor = () => {
+            if (cursorActive) {
+                ringX += (mouseX - ringX) * 0.16;
+                ringY += (mouseY - ringY) * 0.16;
+                cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+            }
+            requestAnimationFrame(tickCursor);
+        };
+        requestAnimationFrame(tickCursor);
+
+        document.addEventListener('mouseover', (e) => {
+            const target = e.target.closest('a, button, .product-card, .cat-card, summary');
+            const stage3d = e.target.closest('.scene3d-stage');
+            cursorRing.classList.toggle('is-hovering', Boolean(target));
+            cursorRing.classList.toggle('is-dragging-3d', Boolean(stage3d));
         });
     }
 
-
-    // 4. Back to Top visibility
+    // 3. Elevated glassmorphic header + Back to Top + Scroll progress fallback
+    const mainNav = document.getElementById('mainNav');
     const backToTop = document.getElementById('backToTop');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 500) {
-            backToTop?.classList.add('visible');
-        } else {
-            backToTop?.classList.remove('visible');
-        }
-    });
+    const progressBar = document.getElementById('scrollProgressBar');
+    const supportsScrollTimeline = CSS.supports && CSS.supports('animation-timeline: scroll()');
 
-    // 5. Cookies Banner visibility logic
+    const onScroll = () => {
+        const y = window.scrollY;
+        if (mainNav) {
+            mainNav.classList.toggle('is-scrolled', y > 36);
+        }
+        if (backToTop) {
+            backToTop.classList.toggle('visible', y > 500);
+        }
+        if (progressBar && !supportsScrollTimeline && !reducedMotion) {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+            progressBar.style.transform = `scaleX(${ratio})`;
+        }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // 4. Cookies Banner visibility logic
     if (!localStorage.getItem('cookies_accepted')) {
         setTimeout(() => {
             const banner = document.getElementById('cookieBanner');
@@ -812,41 +830,110 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1500);
     }
 
-    // 6. Scroll reveal animations
+    // 5. Performant IntersectionObserver Scroll Reveal Animations
     const revealElements = document.querySelectorAll('.reveal');
-    const revealOnScroll = () => {
-        revealElements.forEach(el => {
-            const rect = el.getBoundingClientRect();
-            const viewHeight = window.innerHeight;
-            if (rect.top <= viewHeight * 0.88) {
-                el.classList.add('visible');
-            }
-        });
-    };
-    window.addEventListener('scroll', revealOnScroll);
-    revealOnScroll(); // initial trigger
+    if (revealElements.length > 0) {
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+            revealElements.forEach((el) => el.classList.add('visible'));
+        } else {
+            const revealObserver = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+            );
+            revealElements.forEach((el) => revealObserver.observe(el));
+        }
+    }
 
-    // 7. Megamenu tabs switching on hover
+    // 6. Animated stat counters
+    const statCounters = document.querySelectorAll('[data-count-to]');
+    if (statCounters.length > 0 && !reducedMotion && 'IntersectionObserver' in window) {
+        const counterObserver = new IntersectionObserver(
+            (entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    const target = parseFloat(el.dataset.countTo || '0');
+                    const suffix = el.dataset.countSuffix || '';
+                    const duration = 1200;
+                    const start = performance.now();
+
+                    const step = (now) => {
+                        const p = Math.min(1, (now - start) / duration);
+                        const eased = 1 - Math.pow(1 - p, 3);
+                        el.textContent = Math.round(target * eased) + suffix;
+                        if (p < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                    obs.unobserve(el);
+                });
+            },
+            { threshold: 0.35 }
+        );
+        statCounters.forEach((el) => counterObserver.observe(el));
+    }
+
+    // 7. 3D Perspective Tilt + Specular Sheen on .tilt-card elements
+    if (!reducedMotion && !isCoarsePointer) {
+        document.querySelectorAll('.tilt-card').forEach((card) => {
+            let sheen = card.querySelector('.tilt-sheen');
+            if (!sheen) {
+                sheen = document.createElement('div');
+                sheen.className = 'tilt-sheen';
+                card.appendChild(sheen);
+            }
+
+            const maxTilt = parseFloat(card.dataset.tiltMax || '6');
+
+            card.addEventListener('pointerenter', () => {
+                card.classList.add('is-tilting');
+            });
+
+            card.addEventListener('pointermove', (e) => {
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const px = (e.clientX - rect.left) / rect.width;
+                const py = (e.clientY - rect.top) / rect.height;
+                const rotY = (px - 0.5) * (maxTilt * 2);
+                const rotX = (0.5 - py) * (maxTilt * 2);
+
+                card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-5px)`;
+                card.style.setProperty('--sheen-x', `${(px * 100).toFixed(1)}%`);
+                card.style.setProperty('--sheen-y', `${(py * 100).toFixed(1)}%`);
+            }, { passive: true });
+
+            card.addEventListener('pointerleave', () => {
+                card.classList.remove('is-tilting');
+                card.style.transform = '';
+            });
+        });
+    }
+
+    // 8. Megamenu tabs switching on hover
     const tabTriggers = document.querySelectorAll('.megamenu-tab-trigger');
     const tabContents = document.querySelectorAll('.megamenu-tab-content');
-    
+
     tabTriggers.forEach(trigger => {
         trigger.addEventListener('mouseenter', () => {
             const targetId = trigger.getAttribute('data-target');
-            if (!targetId) return; // skip for non-tab links like discounts/bestsellers
-            
-            // Deactivate all triggers & contents
+            if (!targetId) return;
+
             tabTriggers.forEach(t => t.classList.remove('active'));
             tabContents.forEach(c => c.classList.remove('active'));
-            
-            // Activate current trigger and target content
+
             trigger.classList.add('active');
             const targetContent = document.getElementById(targetId);
             if (targetContent) targetContent.classList.add('active');
         });
     });
 
-    // 8. Homepage Bestsellers Filter
+    // 9. Homepage Bestsellers Filter with smooth transition
     const homeFilterButtons = document.querySelectorAll('.products-filter .filter-btn');
     const homeProductCards = document.querySelectorAll('#productsGrid .product-card');
     const emptyState = document.getElementById('productsEmptyState');
@@ -854,19 +941,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (homeFilterButtons.length > 0 && homeProductCards.length > 0) {
         homeFilterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
-                // Toggle active class
                 homeFilterButtons.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
 
-                const selectedCats = (btn.getAttribute('data-category') || '').split(',').filter(Boolean);
+                const selectedCat = btn.getAttribute('data-category');
                 let visibleCount = 0;
 
                 homeProductCards.forEach(card => {
                     const cardCat = card.getAttribute('data-cat-slug');
-                    if (selectedCats.length === 0 || selectedCats.includes(cardCat)) {
-                        card.style.display = 'flex';
+                    const match = selectedCat === '' || cardCat === selectedCat;
+                    if (match) {
+                        card.style.display = 'block';
+                        card.classList.remove('is-filtering-out');
+                        card.classList.add('visible');
                         visibleCount++;
                     } else {
+                        card.classList.add('is-filtering-out');
                         card.style.display = 'none';
                     }
                 });
@@ -876,7 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         emptyState.style.display = 'block';
                         const link = emptyState.querySelector('a');
                         if (link) {
-                            link.href = selectedCats.length > 0 ? `/catalog?category=${encodeURIComponent(selectedCats[0])}` : '/catalog';
+                            link.href = selectedCat ? `/catalog?category=${encodeURIComponent(selectedCat)}` : '/catalog';
                         }
                     } else {
                         emptyState.style.display = 'none';
@@ -886,7 +976,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 9. Auto-scroll to products if query filters are active
+    // 10. Auto-scroll to products if query filters are active
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('category') || urlParams.has('brand') || urlParams.has('badge')) {
         const productsSection = document.getElementById('products');

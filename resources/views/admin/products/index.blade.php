@@ -43,10 +43,9 @@
     <table>
       <thead>
         <tr>
-          <th>ID</th>
           <th>Название</th>
           <th>Категория</th>
-          <th>Цена / Старая цена (р.)</th>
+          <th>Цена / Старая (р.)</th>
           <th>Склад (шт.)</th>
           <th>Статус</th>
           <th>Действия</th>
@@ -55,21 +54,20 @@
       <tbody>
         @foreach ($products as $p)
         <tr id="prod-row-{{ $p->id }}">
-          <td>{{ $p->id }}</td>
           <td>
             <div class="td-name">{{ $p->name }}</div>
-            <div style="font-size:.7rem; color:#7A5A62;">{{ $p->brand }} @if($p->sku) · {{ $p->sku }} @endif</div>
+            <div style="font-size:.7rem; color:#7A5A62;">#{{ $p->id }} · {{ $p->brand }} @if($p->sku) · {{ $p->sku }} @endif</div>
           </td>
           <td>{{ $p->category ? $p->category->name : '—' }}</td>
           <td>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
-              <input type="number" step="0.01" min="0" value="{{ $p->price }}" class="form-control quick-price" data-id="{{ $p->id }}" style="width:82px; padding:5px 7px; font-size:12px;" title="Текущая цена">
-              <input type="number" step="0.01" min="0" value="{{ $p->price_old }}" placeholder="Старая" class="form-control quick-price-old" data-id="{{ $p->id }}" style="width:76px; padding:5px 7px; font-size:11px; color:var(--mid);" title="Старая цена">
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+              <input type="number" step="0.01" min="0" value="{{ $p->price }}" class="form-control quick-price" data-id="{{ $p->id }}" style="width:72px; padding:4px 6px; font-size:12px;" title="Текущая цена">
+              <input type="number" step="0.01" min="0" value="{{ $p->price_old }}" placeholder="Старая" class="form-control quick-price-old" data-id="{{ $p->id }}" style="width:66px; padding:4px 6px; font-size:11px; color:var(--mid);" title="Старая цена">
             </div>
           </td>
           <td>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
-              <input type="number" min="0" value="{{ $p->stock }}" class="form-control quick-stock" data-id="{{ $p->id }}" style="width:66px; padding:5px 7px; font-size:12px; {{ $p->stock < 5 ? 'border-color:#e74c3c; color:#e74c3c; font-weight:600;' : '' }}" title="Остаток на складе">
+            <div style="display:flex; gap:4px; align-items:center; flex-wrap:nowrap;">
+              <input type="number" min="0" value="{{ $p->stock }}" class="form-control quick-stock" data-id="{{ $p->id }}" style="width:54px; padding:4px 6px; font-size:12px; {{ $p->stock < 5 ? 'border-color:#e74c3c; color:#e74c3c; font-weight:600;' : '' }}" title="Остаток на складе">
               <button type="button" onclick="quickSaveProduct({{ $p->id }}, this)" class="btn btn-sm" title="Сохранить цену и остаток" style="white-space:nowrap;">💾</button>
             </div>
           </td>
@@ -77,12 +75,9 @@
             <span class="badge" style="background:{{ $p->is_active ? '#D4EDDA' : '#F8D7DA' }}; color:{{ $p->is_active ? '#155724' : '#721C24' }}">
               {{ $p->is_active ? 'Активен' : 'Скрыт' }}
             </span>
-            @if ($p->is_featured)
-              <span class="badge" style="background:#FFF3CD; color:#856404; margin-left:.3rem;">Главная</span>
-            @endif
           </td>
           <td>
-            <div style="display:flex; gap:.35rem; flex-wrap:nowrap;">
+            <div style="display:flex; gap:.3rem; flex-wrap:nowrap;">
               <a href="{{ route('admin.products.edit', $p->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
               <form method="POST" action="{{ route('admin.featured-products.toggle', $p->id) }}" style="display:inline;" title="{{ $p->is_featured ? 'Убрать из бестселлеров' : 'Добавить в бестселлеры на главной' }}">
                 @csrf
@@ -101,7 +96,7 @@
         </tr>
         @endforeach
         @if ($products->isEmpty())
-        <tr><td colspan="7" style="text-align:center; color:#7A5A62; padding:2rem;">Товаров не найдено</td></tr>
+        <tr><td colspan="6" style="text-align:center; color:#7A5A62; padding:2rem;">Товаров не найдено</td></tr>
         @endif
       </tbody>
     </table>

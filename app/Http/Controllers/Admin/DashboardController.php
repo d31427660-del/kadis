@@ -31,7 +31,7 @@ class DashboardController extends Controller
         };
 
         $cacheTtl = app()->environment('testing') ? 0 : 60;
-        $cached = Cache::remember("admin_dashboard_v2_{$period}", $cacheTtl, function () use ($period, $periodStart, $todayStart, $monthStart, $paidOrConfirmedScope) {
+        $cached = Cache::remember("admin_dashboard_v3_{$period}", $cacheTtl, function () use ($period, $periodStart, $todayStart, $monthStart, $paidOrConfirmedScope) {
             $paidCond = "(status NOT IN ('pending','cancelled','refunded') OR payment_status = 'paid')";
 
             $orderAgg = DB::table('orders')->selectRaw("
@@ -78,7 +78,14 @@ class DashboardController extends Controller
                 ->groupBy('order_items.product_id', 'products.name', 'products.brand')
                 ->orderBy('sold', 'desc')
                 ->limit(5)
-                ->get();
+                ->get()
+                ->map(fn ($row) => [
+                    'name' => (string)$row->name,
+                    'brand' => (string)$row->brand,
+                    'sold' => (int)$row->sold,
+                    'revenue' => (float)$row->revenue,
+                ])
+                ->all();
 
             $salesData = Order::select(
                     DB::raw('DATE(created_at) as date'),

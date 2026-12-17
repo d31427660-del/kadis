@@ -275,16 +275,16 @@
     <!-- Top Products Card -->
     <div class="card" style="margin-bottom: 0;">
       <div class="card-title">Топ товаров</div>
-      @if ($topProducts->isEmpty())
+      @if (empty($topProducts))
         <p style="color:#7A5A62; font-size:.82rem;">Данных пока нет</p>
       @else
         @foreach ($topProducts as $p)
         <div style="display:flex; justify-content:space-between; align-items:center; padding:.6rem 0; border-bottom:.5px solid rgba(168,130,62,.1);">
           <div>
-            <div style="font-size:.82rem; color:var(--dark); font-weight: 500;">{{ Str::limit($p->name, 26) }}</div>
-            <div style="font-size:.65rem; color:#7A5A62;">{{ $p->brand }} · продано: {{ $p->sold }} шт.</div>
+            <div style="font-size:.82rem; color:var(--dark); font-weight: 500;">{{ Str::limit($p['name'], 26) }}</div>
+            <div style="font-size:.65rem; color:#7A5A62;">{{ $p['brand'] }} · продано: {{ $p['sold'] }} шт.</div>
           </div>
-          <div class="td-price" style="font-size:.85rem; font-weight:600;">{{ number_format($p->revenue, 2, ',', ' ') }} р.</div>
+          <div class="td-price" style="font-size:.85rem; font-weight:600;">{{ number_format($p['revenue'], 2, ',', ' ') }} р.</div>
         </div>
         @endforeach
       @endif

@@ -4,7 +4,7 @@
 @section('meta_description', 'Подарочные сертификаты KADIS — идеальный подарок для ваших близких. Физическая пластиковая карта в фирменном подарочном конверте номиналом от 50 до 300 рублей.')
 
 @section('content')
-<main style="padding-top: 3rem; padding-bottom: 6rem; background: #FAF9F6; min-height: 100vh;">
+<div style="padding-top: 3rem; padding-bottom: 6rem; background: #FAF9F6; min-height: 100vh;">
     <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem; text-align: left;">
         
         <!-- Breadcrumbs -->
@@ -95,7 +95,7 @@
         </div>
 
     </div>
-</main>
+</div>
 
 <style>
 /* CSS styles for active value buttons */

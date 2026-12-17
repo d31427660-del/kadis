@@ -84,9 +84,9 @@ window.showToast = function(message, type = 'default') {
     toast.textContent = message;
     toast.className = 'toast show';
     if (type === 'error') {
-        toast.style.background = '#9E3F47';
+        toast.style.background = '#8B4356';
     } else {
-        toast.style.background = '#141413';
+        toast.style.background = 'var(--burgundy)';
     }
     clearTimeout(toast.timer);
     toast.timer = setTimeout(() => {
@@ -136,8 +136,8 @@ window.renderCart = function() {
     if (cartData.items.length === 0) {
         cartBody.innerHTML = `
             <div class="cart-empty">
-                <div class="cart-empty-icon" style="display:flex; justify-content:center; margin-bottom:14px;">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                <div class="cart-empty-icon" style="display:flex; justify-content:center; margin-bottom:12px;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--champagne)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -159,16 +159,16 @@ window.renderCart = function() {
         const qty = item.qty;
         return `
             <div class="cart-item">
-                <div class="cart-item-img">
-                    ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${name}" onerror="this.style.display='none'" style="max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;">` : `
-                    <svg viewBox="0 0 70 80" width="32" fill="none">
-                        <rect x="14" y="12" width="42" height="58" rx="4" fill="#EAE7E0" stroke="#251216" stroke-width="1"/>
-                        <rect x="24" y="4" width="22" height="8" rx="2" fill="#251216"/>
+                <div class="cart-item-img" style="width: 56px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(168,130,62,0.05); border-radius: 6px; overflow: hidden; padding: 4px;">
+                    ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${name}" onerror="this.style.display='none'" style="max-width: 100%; max-height: 100%; object-fit: contain;">` : `
+                    <svg viewBox="0 0 70 80" width="36" fill="none">
+                        <rect x="10" y="8" width="50" height="65" rx="7" fill="#E8C4C4" stroke="rgba(168,130,62,0.3)" stroke-width="0.7"/>
+                        <rect x="22" y="2" width="26" height="9" rx="3" fill="rgba(201,160,106,0.5)"/>
                     </svg>`}
                 </div>
-                <div style="min-width: 0;">
+                <div>
                     <p class="cart-item-brand">${brand}</p>
-                    <p class="cart-item-name" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${name}</p>
+                    <p class="cart-item-name" style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${name}</p>
                     <div class="cart-item-qty">
                         <button class="qty-btn" onclick="updateCartQty('${itemKey}', ${qty - 1})">−</button>
                         <span class="qty-num">${qty}</span>
@@ -177,7 +177,7 @@ window.renderCart = function() {
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:flex-end;">
                     <span class="cart-item-price">${formatPrice(item.price * qty)}</span>
-                    <button class="cart-item-remove" onclick="removeCartItem('${itemKey}')" aria-label="Удалить">✕</button>
+                    <button class="cart-item-remove" onclick="removeCartItem('${itemKey}')">✕</button>
                 </div>
             </div>
         `;
@@ -713,23 +713,23 @@ window.renderWishlist = async function() {
                     const safeName = escapeHtml(p.name);
                     const safeImg = p.image ? escapeHtml(p.image) : '';
                     return `
-                        <div class="cart-item" style="align-items:center; padding:1rem 0; border-bottom:1px solid var(--hairline);">
-                            <div style="width:58px; height:58px; background:var(--bg-media); display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; flex-shrink:0; padding:6px;" onclick="closeWishlistAndOpenQV(${p.id})">
-                                ${safeImg ? `<img src="${safeImg}" alt="${safeName}" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain; mix-blend-mode:multiply;">` : `
-                                <svg style="width:26px; height:36px; fill:none;" viewBox="0 0 160 220">
-                                    <rect x="44" y="34" width="72" height="152" rx="8" fill="#EAE7E0" stroke="#251216" stroke-width="2"/>
-                                    <rect x="58" y="84" width="44" height="44" fill="#FFFFFF" rx="2" stroke="#251216" stroke-width="1"/>
+                        <div class="cart-item" style="align-items:center; padding:1.2rem 0; border-bottom:0.5px solid rgba(168,130,62,0.15);">
+                            <div style="width:50px; height:50px; background:rgba(168,130,62,0.06); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; flex-shrink:0;" onclick="closeWishlistAndOpenQV(${p.id})">
+                                ${safeImg ? `<img src="${safeImg}" alt="${safeName}" onerror="this.style.display='none'" style="max-width:100%; max-height:100%; object-fit:contain;">` : `
+                                <svg style="width:25px; height:35px; fill:none; stroke:currentColor; stroke-width:0.5;" viewBox="0 0 160 220">
+                                    <rect x="40" y="30" width="80" height="160" rx="14" fill="#e8c4c4" stroke="#C07A8A" stroke-width="0.8"/>
+                                    <rect x="55" y="80" width="50" height="40" fill="#FAF5EF" rx="2" stroke="#A8823E" stroke-width="0.4"/>
                                 </svg>`}
                             </div>
                             <div class="cart-item-info" style="min-width:0; flex:1;">
-                                <h4 class="cart-item-name" style="cursor:pointer; margin-bottom:0.25rem;" onclick="closeWishlistAndOpenQV(${p.id})">${safeName}</h4>
-                                <p class="cart-item-price" style="font-size:0.82rem;">${formatPrice(p.price)}</p>
+                                <h4 class="cart-item-name" style="cursor:pointer;" onclick="closeWishlistAndOpenQV(${p.id})">${safeName}</h4>
+                                <p class="cart-item-price" style="font-size:0.75rem;">${formatPrice(p.price)}</p>
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:0.45rem; align-items:flex-end;">
-                                <button onclick="event.stopPropagation(); toggleWishlistItem(${p.id}, this)" class="wishlist-toggle-btn in-wishlist" data-id="${p.id}" style="background:none; border:none; cursor:pointer; color:var(--ink-faint);" title="Удалить">
+                            <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+                                <button onclick="event.stopPropagation(); toggleWishlistItem(${p.id}, this)" class="wishlist-toggle-btn in-wishlist" data-id="${p.id}" style="background:none; border:none; cursor:pointer; color:#8B4356;" title="Удалить">
                                     ✕
                                 </button>
-                                <button onclick="event.stopPropagation(); addToCart(${p.id}, null); toggleWishlist();" style="background:var(--accent); border:1px solid var(--accent); color:#fff; font-family:var(--sans); font-size:0.62rem; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; padding:0.42rem 0.7rem; cursor:pointer; border-radius:4px; transition:background 0.2s;">
+                                <button onclick="event.stopPropagation(); addToCart(${p.id}, null); toggleWishlist();" style="background:none; border:0.5px solid var(--burgundy); color:var(--burgundy); font-family:var(--sans); font-size:0.6rem; letter-spacing:0.05em; text-transform:uppercase; padding:0.4rem 0.6rem; cursor:pointer; border-radius:3px; transition:all 0.2s;" onmouseover="this.style.background='var(--burgundy)'; this.style.color='#fff';" onmouseout="this.style.background='none'; this.style.color='var(--burgundy)';">
                                     В корзину
                                 </button>
                             </div>

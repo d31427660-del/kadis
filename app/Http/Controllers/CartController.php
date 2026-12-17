@@ -177,17 +177,18 @@ class CartController extends Controller
             }
             $this->saveCart($cart);
         } elseif ($request->input('type') === 'gift_card') {
-            $value = (float)$request->input('value', 100);
+            $value = round((float)$request->input('value', 100), 2);
             $format = 'physical';
             $recipient = trim($request->input('recipient', ''));
             $message = trim($request->input('message', ''));
 
-            if (!in_array($value, [50, 100, 150, 200, 300])) {
-                return response()->json(['error' => 'Некорректный номинал сертификата'], 400);
+            if ($value < 10 || $value > 10000) {
+                return response()->json(['error' => 'Сумма сертификата должна быть от 10 до 10 000 руб.'], 400);
             }
 
+            $formattedValue = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
             $formatText = 'Физическая карта';
-            $name = "Подарочный сертификат {$value} руб. ({$formatText})";
+            $name = "Подарочный сертификат {$formattedValue} руб. ({$formatText})";
             if ($recipient) {
                 $name .= " — Кому: {$recipient}";
             }
@@ -201,7 +202,7 @@ class CartController extends Controller
                 'name' => $name,
                 'brand' => 'Kadis Gift',
                 'price' => $value,
-                'image' => null, // fallback image (SVG in JS) will render
+                'image' => '/image/banners/hero-gifts.jpg',
                 'qty' => $qty,
                 'recipient' => $recipient,
                 'message' => $message,

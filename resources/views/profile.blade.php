@@ -701,18 +701,18 @@
 
 .prestige-profile-page {
     background-color: #FFFFFF !important;
-    min-height: 85vh;
-    padding-top: 2rem;
-    padding-bottom: 5.5rem;
+    min-height: 100vh;
+    padding-top: 3rem;
+    padding-bottom: 6rem;
     position: relative;
-    color: var(--ink);
+    color: var(--burgundy, #1E0F12);
     font-family: var(--sans);
 }
 
 .prestige-container {
-    max-width: var(--container-max);
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 0 var(--container-px);
+    padding: 0 3rem;
     position: relative;
     z-index: 1;
 }
@@ -1139,10 +1139,10 @@
 }
 
 .prestige-virtual-card {
-    background: linear-gradient(135deg, #251216 0%, #3B1D24 48%, #1A0D10 100%);
-    border: 1px solid rgba(255,255,255,0.16);
-    box-shadow: 0 16px 40px rgba(37,18,22,0.22), inset 0 0 25px rgba(255,255,255,0.05);
-    border-radius: 16px;
+    background: linear-gradient(135deg, #180B0E 0%, #2A131A 45%, #180B0E 100%);
+    border: 1px solid rgba(212,175,55,0.4);
+    box-shadow: 0 16px 40px rgba(30,15,18,0.22), inset 0 0 25px rgba(212,175,55,0.08);
+    border-radius: 20px;
     padding: 2.2rem 2.4rem;
     position: relative;
     overflow: hidden;
@@ -1414,22 +1414,24 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    background: var(--accent);
+    background: var(--burgundy, #1E0F12);
     color: #FFFFFF !important;
     padding: 0.85rem 1.8rem;
-    border-radius: 4px;
+    border-radius: 8px;
     font-family: var(--sans);
-    font-size: 0.78rem;
-    font-weight: 500;
+    font-size: 0.8rem;
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-decoration: none;
     border: none;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 15px rgba(30,15,18,0.15);
+    transition: all 0.25s ease;
 }
 .btn-prestige-gold:hover {
-    background: var(--accent-hover);
+    background: #3D1A22;
+    box-shadow: 0 6px 20px rgba(30,15,18,0.25);
     transform: translateY(-1px);
     color: #FFFFFF !important;
 }
@@ -1965,7 +1967,7 @@
         padding: 0 1rem;
     }
     .prestige-profile-page {
-        padding-top: 1.5rem;
+        padding-top: 105px;
     }
     .prestige-welcome-header {
         margin-bottom: 1.8rem;

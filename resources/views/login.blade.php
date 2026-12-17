@@ -4,88 +4,96 @@
 @section('meta_description', 'Вход и регистрация в личном кабинете интернет-магазина косметики KADIS. Управляйте заказами, накапливайте бонусные баллы и получайте скидки.')
 
 @section('content')
-<div class="page-shell" style="display: flex; align-items: center; justify-content: center; background: var(--bg-subtle);">
-    <div style="width: 100%; max-width: 450px; padding: 0 1.25rem;">
-        <div class="editorial-card" style="padding: 2.5rem 2.25rem; text-align: center;">
-            <div class="nav-logo" style="font-size: 1.7rem; margin-bottom: 1.75rem;">KAD<span>I</span>S</div>
+<div style="padding-top: 3rem; padding-bottom: 6rem; background: #FAF9F6; min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <div style="width: 100%; max-width: 460px; padding: 0 1.5rem;">
+        <div style="background: #fff; border: 0.5px solid rgba(168,130,62,0.25); border-radius: 12px; padding: 3rem 2.5rem; box-shadow: 0 10px 40px rgba(30,15,18,0.03); text-align: center; position: relative; overflow: hidden;">
+            
+            <!-- Elegant Top Logo/Brand Accent -->
+            <div style="font-family: var(--serif); font-size: 2.2rem; font-weight: 300; letter-spacing: 0.2em; color: var(--burgundy); margin-bottom: 2rem;">
+                KAD<span style="color: var(--champagne);">I</span>S
+            </div>
 
             @if(session('status'))
-                <div style="background: rgba(53,104,53,0.08); border: 1px solid var(--success); color: var(--success); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.25rem; line-height: 1.45; text-align: left;">
+                <div style="background: rgba(61,107,46,0.08); border: 0.5px solid #3D6B2E; color: #3D6B2E; font-family: var(--sans); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.5rem; line-height: 1.4; text-align: left;">
                     {{ session('status') }}
                 </div>
             @endif
             @if(session('error'))
-                <div style="background: rgba(158,63,71,0.06); border: 1px solid var(--danger); color: var(--danger); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.25rem; line-height: 1.45; text-align: left;">
+                <div style="background: rgba(139,67,86,0.06); border: 0.5px solid var(--rose-dark); color: var(--rose-dark); font-family: var(--sans); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.5rem; line-height: 1.4; text-align: left;">
                     {{ session('error') }}
                 </div>
             @endif
 
             <!-- Tab Headers -->
-            <div style="display: flex; border-bottom: 1px solid var(--hairline); margin-bottom: 2rem;">
-                <button id="tabBtnLogin" onclick="switchAuthTab('login')" style="flex: 1; padding: 0.75rem 0; border: none; background: none; font-family: var(--sans); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); border-bottom: 2px solid var(--accent); cursor: pointer; transition: all 0.2s; outline: none;">
+            <div style="display: flex; border-bottom: 0.5px solid rgba(168,130,62,0.15); margin-bottom: 2.5rem;">
+                <button id="tabBtnLogin" onclick="switchAuthTab('login')" style="flex: 1; padding: 0.8rem 0; border: none; background: none; font-family: var(--sans); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--burgundy); border-bottom: 2px solid var(--burgundy); cursor: pointer; transition: all 0.25s; outline: none;">
                     Вход
                 </button>
-                <button id="tabBtnRegister" onclick="switchAuthTab('register')" style="flex: 1; padding: 0.75rem 0; border: none; background: none; font-family: var(--sans); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; outline: none;">
+                <button id="tabBtnRegister" onclick="switchAuthTab('register')" style="flex: 1; padding: 0.8rem 0; border: none; background: none; font-family: var(--sans); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.25s; outline: none;">
                     Регистрация
                 </button>
             </div>
 
             <!-- LOGIN FORM -->
             <form id="loginForm" onsubmit="handleLoginPageLoginSubmit(event)" style="display: block; text-align: left;">
-                <div id="login-error" style="display: none; background: rgba(158,63,71,0.06); border: 1px solid var(--danger); color: var(--danger); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.25rem; line-height: 1.4;"></div>
+                <div id="login-error" style="display: none; background: rgba(139,67,86,0.06); border: 0.5px solid var(--rose-dark); color: var(--rose-dark); font-family: var(--sans); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.5rem; line-height: 1.4;"></div>
                 
-                <div class="auth-form-group">
-                    <label class="auth-form-label">Email</label>
-                    <input type="email" name="email" required class="auth-form-control">
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500;">Email</label>
+                    <input type="email" name="email" required style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <div class="auth-form-group" style="margin-bottom: 1.65rem;">
+                <div style="margin-bottom: 2rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                        <label class="auth-form-label" style="margin: 0;">Пароль</label>
-                        <a href="{{ route('password.request') }}" style="font-size: 0.72rem; color: var(--accent); text-decoration: none;">Забыли пароль?</a>
+                        <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin: 0; font-weight: 500;">Пароль</label>
+                        <a href="{{ route('password.request') }}" style="font-family: var(--sans); font-size: 0.72rem; color: var(--champagne); text-decoration: none;">Забыли пароль?</a>
                     </div>
-                    <input type="password" name="password" required class="auth-form-control">
+                    <input type="password" name="password" required style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <button type="submit" class="auth-form-btn">Войти</button>
+                <button type="submit" class="btn-primary" style="width: 100%; height: 48px; border-radius: 4px; justify-content: center; display: inline-flex; align-items: center; font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; cursor: pointer; border: none; background: var(--burgundy); color: #fff; transition: background 0.2s;" onmouseover="this.style.background='var(--champagne)';" onmouseout="this.style.background='var(--burgundy)';">
+                    Войти
+                </button>
             </form>
 
             <!-- REGISTER FORM -->
             <form id="registerForm" onsubmit="handleLoginPageRegisterSubmit(event)" style="display: none; text-align: left;">
-                <div id="register-error" style="display: none; background: rgba(158,63,71,0.06); border: 1px solid var(--danger); color: var(--danger); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.25rem; line-height: 1.4;"></div>
+                <div id="register-error" style="display: none; background: rgba(139,67,86,0.06); border: 0.5px solid var(--rose-dark); color: var(--rose-dark); font-family: var(--sans); font-size: 0.78rem; padding: 0.8rem; border-radius: 4px; margin-bottom: 1.5rem; line-height: 1.4;"></div>
                 
-                <div class="auth-form-group">
-                    <label class="auth-form-label">Ваше имя</label>
-                    <input type="text" name="name" required class="auth-form-control">
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500;">Ваше имя</label>
+                    <input type="text" name="name" required style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <div class="auth-form-group">
-                    <label class="auth-form-label">Email</label>
-                    <input type="email" name="email" required class="auth-form-control">
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500;">Email</label>
+                    <input type="email" name="email" required style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <div class="auth-form-group">
-                    <label class="auth-form-label">Телефон</label>
-                    <input type="text" name="phone" placeholder="+375 (XX) XXX-XX-XX" class="auth-form-control">
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500;">Телефон</label>
+                    <input type="text" name="phone" placeholder="+375 (XX) XXX-XX-XX" style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <div class="auth-form-group" style="margin-bottom: 1.5rem;">
-                    <label class="auth-form-label">Пароль (минимум 6 символов)</label>
-                    <input type="password" name="password" minlength="6" required class="auth-form-control">
+                <div style="margin-bottom: 1.8rem;">
+                    <label style="display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500;">Пароль (минимум 6 символов)</label>
+                    <input type="password" name="password" minlength="6" required style="width: 100%; border: 0.5px solid rgba(168,130,62,0.3); background: #FAF9F6; padding: 0.8rem 1rem; border-radius: 4px; color: var(--burgundy); font-family: var(--sans); font-size: 0.88rem; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--burgundy)'" onblur="this.style.borderColor='rgba(168,130,62,0.3)'">
                 </div>
 
-                <button type="submit" class="auth-form-btn">Создать аккаунт</button>
+                <button type="submit" class="btn-primary" style="width: 100%; height: 48px; border-radius: 4px; justify-content: center; display: inline-flex; align-items: center; font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600; cursor: pointer; border: none; background: var(--burgundy); color: #fff; transition: background 0.2s;" onmouseover="this.style.background='var(--champagne)';" onmouseout="this.style.background='var(--burgundy)';">
+                    Создать аккаунт
+                </button>
             </form>
 
             @if(!empty(config('services.google.client_id')) && !empty(config('services.google.client_secret')))
             <!-- Separator and Google Login -->
             <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                <span style="flex: 1; height: 1px; background: var(--hairline);"></span>
-                <span style="font-size: 0.7rem; text-transform: uppercase; color: var(--ink-muted); letter-spacing: 0.08em;">или</span>
-                <span style="flex: 1; height: 1px; background: var(--hairline);"></span>
+                <span style="flex: 1; height: 1.5px; background: rgba(168,130,62,0.15);"></span>
+                <span style="font-family: var(--sans); font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">или</span>
+                <span style="flex: 1; height: 1.5px; background: rgba(168,130,62,0.15);"></span>
             </div>
 
-            <a href="{{ route('auth.google.redirect') }}" class="btn-secondary-outline" style="margin-top: 1.25rem; width: 100%; height: 46px; text-transform: none; letter-spacing: 0.02em; font-size: 0.82rem;">
+            <a href="{{ route('auth.google.redirect') }}" style="margin-top: 1.5rem; width: 100%; height: 48px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.05em; text-decoration: none; border: 0.5px solid rgba(168,130,62,0.3); background: #fff; color: var(--burgundy); transition: all 0.2s;" onmouseover="this.style.background='#FAF9F6'; this.style.borderColor='var(--burgundy)';" onmouseout="this.style.background='#fff'; this.style.borderColor='rgba(168,130,62,0.3)';">
                 <svg width="18" height="18" viewBox="0 0 18 18">
                     <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
                     <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/>
@@ -95,6 +103,7 @@
                 Войти через Google
             </a>
             @endif
+
         </div>
     </div>
 </div>
@@ -109,19 +118,19 @@ function switchAuthTab(tab) {
     if (tab === 'login') {
         loginForm.style.display = 'block';
         registerForm.style.display = 'none';
-        btnLogin.style.color = 'var(--ink)';
-        btnLogin.style.borderBottomColor = 'var(--accent)';
+        btnLogin.style.color = 'var(--burgundy)';
+        btnLogin.style.borderBottomColor = 'var(--burgundy)';
         btnLogin.style.fontWeight = '600';
-        btnRegister.style.color = 'var(--ink-muted)';
+        btnRegister.style.color = 'var(--text-muted)';
         btnRegister.style.borderBottomColor = 'transparent';
         btnRegister.style.fontWeight = '500';
     } else {
         loginForm.style.display = 'none';
         registerForm.style.display = 'block';
-        btnRegister.style.color = 'var(--ink)';
-        btnRegister.style.borderBottomColor = 'var(--accent)';
+        btnRegister.style.color = 'var(--burgundy)';
+        btnRegister.style.borderBottomColor = 'var(--burgundy)';
         btnRegister.style.fontWeight = '600';
-        btnLogin.style.color = 'var(--ink-muted)';
+        btnLogin.style.color = 'var(--text-muted)';
         btnLogin.style.borderBottomColor = 'transparent';
         btnLogin.style.fontWeight = '500';
     }

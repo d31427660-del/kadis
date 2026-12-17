@@ -6,6 +6,8 @@
     <title>@yield('title', 'KADIS — Премиальная косметика')</title>
     <meta name="description" content="@yield('meta_description', 'Натуральная премиальная косметика из Беларуси. Без парабенов, без силиконов.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" href="{{ asset('image/catalog/Logo/logo_cycle_1.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('image/catalog/Logo/logo_cycle_1.png') }}">
     
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
     

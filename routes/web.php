@@ -60,7 +60,7 @@ Route::post('/api/cart/add', [CartController::class, 'add']);
 Route::post('/api/cart/update', [CartController::class, 'update']);
 Route::post('/api/cart/remove', [CartController::class, 'remove']);
 Route::post('/api/cart/clear', [CartController::class, 'clear']);
-Route::post('/api/cart/promo', [CartController::class, 'promo']);
+Route::post('/api/cart/promo', [CartController::class, 'promo'])->middleware('throttle:15,1');
 Route::post('/api/cart/promo/remove', [CartController::class, 'removePromo']);
 Route::post('/api/cart/points', [CartController::class, 'applyPoints'])->middleware('auth');
 Route::post('/api/cart/points/remove', [CartController::class, 'removePoints'])->middleware('auth');
@@ -82,7 +82,7 @@ Route::post('/api/quiz/result', [QuizController::class, 'result']);
 
 // Order API Routes
 Route::post('/api/order/place', [OrderController::class, 'place'])->middleware('throttle:20,1');
-Route::get('/api/order/status', [OrderController::class, 'status']);
+Route::get('/api/order/status', [OrderController::class, 'status'])->middleware('throttle:30,1');
 Route::get('/api/order/history', [OrderController::class, 'history'])->middleware('auth');
 
 // Reviews API Routes

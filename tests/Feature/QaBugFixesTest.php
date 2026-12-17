@@ -406,4 +406,46 @@ class QaBugFixesTest extends TestCase
         $this->getJson('/api/cart')->assertStatus(200)
             ->assertJsonPath('totals.discount', 0);
     }
+
+    public function test_order_uses_fresh_db_price_and_rejects_inactive_products(): void
+    {
+        $cat = $this->createCategory('Fresh Price Cat', 'fresh-price-cat');
+        $product = Product::create([
+            'category_id' => $cat->id,
+            'name' => 'Dynamic Cream',
+            'slug' => 'dynamic-cream',
+            'price' => 50,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->postJson('/api/cart/add', ['product_id' => $product->id, 'qty' => 2])->assertStatus(200);
+
+        // Price changes in DB before checkout completes
+        $product->update(['price' => 80]);
+
+        $res = $this->postJson('/api/order/place', [
+            'customer_name' => 'Test User',
+            'customer_email' => 'fresh@example.com',
+            'customer_phone' => '+375291234567',
+            'payment_method' => 'cash',
+            'delivery_method' => 'pickup',
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('total', 160);
+
+        // Deactivated product in cart must be rejected
+        $product->update(['is_active' => true]);
+        $this->postJson('/api/cart/add', ['product_id' => $product->id, 'qty' => 1])->assertStatus(200);
+        $product->update(['is_active' => false]);
+
+        $this->postJson('/api/order/place', [
+            'customer_name' => 'Test User',
+            'customer_email' => 'fresh2@example.com',
+            'customer_phone' => '+375291234567',
+            'payment_method' => 'cash',
+            'delivery_method' => 'pickup',
+        ])->assertStatus(422);
+    }
 }

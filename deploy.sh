@@ -24,6 +24,7 @@ fi
 
 echo "🔒 Включаем режим обслуживания..."
 $PHP_BIN artisan down --retry=60 || true
+trap '$PHP_BIN artisan up >/dev/null 2>&1 || true' EXIT
 
 if [ -d .git ]; then
     echo "📥 Получаем обновления из Git..."

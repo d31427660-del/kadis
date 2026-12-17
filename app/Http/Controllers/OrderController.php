@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GiftSet;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\PromoCode;
 use App\Models\LoyaltyTransaction;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -63,71 +65,6 @@ class OrderController extends Controller
             return response()->json(['error' => 'Корзина пуста'], 400);
         }
 
-        // Calculate totals
-        $subtotal = 0;
-        $promoEligibleSubtotal = 0;
-        foreach ($cart as $item) {
-            $itemTotal = $item['price'] * $item['qty'];
-            $subtotal += $itemTotal;
-
-            // Check if the item is discounted (already has price_old > price)
-            $isDiscounted = !empty($item['price_old']) && $item['price_old'] > $item['price'];
-            if (!$isDiscounted) {
-                $promoEligibleSubtotal += $itemTotal;
-            }
-        }
-
-        $freeThreshold = (float)\App\Models\Setting::getValue('free_shipping_threshold', 100.00);
-        $courierCost = (float)\App\Models\Setting::getValue('shipping_courier', 7.00);
-        $belpostCost = (float)\App\Models\Setting::getValue('shipping_belpost', 6.00);
-        $europostCost = (float)\App\Models\Setting::getValue('shipping_europost', 5.00);
-
-        $deliveryMethod = $request->delivery_method ?? 'pickup';
-        if ($deliveryMethod === 'pickup' || $subtotal >= $freeThreshold) {
-            $shipping = 0.00;
-        } elseif ($deliveryMethod === 'courier') {
-            $shipping = $courierCost;
-        } elseif ($deliveryMethod === 'belpost') {
-            $shipping = $belpostCost;
-        } elseif ($deliveryMethod === 'europost') {
-            $shipping = $europostCost;
-        } else {
-            $shipping = $courierCost;
-        }
-        $totals = [
-            'subtotal' => $subtotal,
-            'shipping' => $shipping,
-            'total' => $subtotal + $shipping,
-        ];
-
-        // Retrieve and recalculate promo code discount securely
-        $promo = Session::get('promo');
-        $discount = 0;
-        if ($promo) {
-            $dbPromo = PromoCode::where('code', $promo['code'])
-                ->where('is_active', true)
-                ->first();
-
-            if ($dbPromo && $dbPromo->isValidForOrder($promoEligibleSubtotal)) {
-                $discount = $dbPromo->calculateDiscount($promoEligibleSubtotal);
-            } else {
-                Session::forget('promo');
-                $promo = null;
-            }
-        }
-        
-        $user = Auth::user();
-
-        // Calculate points spent (max 50% of subtotal after promo code)
-        $pointsSpent = 0;
-        if ($user && Session::get('use_points', false)) {
-            $subtotalAfterPromo = max(0.0, $subtotal - $discount);
-            $maxPointsSpendable = (int)floor($subtotalAfterPromo * 0.5);
-            $pointsSpent = min($user->loyalty_points, $maxPointsSpendable);
-        }
-
-        $total = round($totals['total'] - $discount - $pointsSpent, 2);
-
         $orderNumber = 'KDS-' . date('Ymd') . '-' . strtoupper(Str::random(6));
 
         // Process fields mapping based on delivery method
@@ -158,6 +95,130 @@ class OrderController extends Controller
         try {
             DB::beginTransaction();
 
+            // Resolve fresh prices, availability, and lock inventory rows inside the transaction
+            $subtotal = 0;
+            $promoEligibleSubtotal = 0;
+            $resolvedItems = [];
+            $stockWarnings = [];
+
+            foreach ($cart as $item) {
+                $qty = max(1, (int)($item['qty'] ?? 1));
+                $type = $item['type'] ?? 'product';
+                $lockedProduct = null;
+                $unitPrice = (float)($item['price'] ?? 0);
+                $priceOld = !empty($item['price_old']) ? (float)$item['price_old'] : null;
+                $itemName = $item['name'] ?? '';
+                $brand = $item['brand'] ?? 'Kadis Gift';
+
+                if ($type === 'product') {
+                    $lockedProduct = Product::where('id', $item['product_id'])->lockForUpdate()->first();
+                    if (!$lockedProduct || !$lockedProduct->is_active) {
+                        throw new \DomainException("Товар «{$itemName}» больше недоступен для заказа");
+                    }
+                    if ($lockedProduct->stock < $qty) {
+                        throw new \DomainException("Недостаточно товара «{$lockedProduct->name}» на складе");
+                    }
+                    $unitPrice = (float)$lockedProduct->price;
+                    $priceOld = (float)$lockedProduct->price_old ?: null;
+                    $itemName = $lockedProduct->name;
+                    $brand = $lockedProduct->brand ?: 'KADIS';
+                } elseif ($type === 'gift_set') {
+                    $giftSet = GiftSet::where('id', $item['gift_set_id'])->lockForUpdate()->first();
+                    if (!$giftSet || !$giftSet->is_active) {
+                        throw new \DomainException("Набор «{$itemName}» больше недоступен для заказа");
+                    }
+                    $unitPrice = (float)$giftSet->price;
+                    $priceOld = (float)$giftSet->price_old ?: null;
+                    $itemName = $giftSet->name;
+                    $brand = 'Kadis Sets';
+                } elseif ($type === 'gift_card') {
+                    if (!in_array($unitPrice, [50.0, 100.0, 150.0, 200.0, 300.0], true)) {
+                        throw new \DomainException('Некорректный номинал подарочного сертификата');
+                    }
+                    if (!empty($item['message'])) {
+                        $itemName .= " — Пожелание: " . $item['message'];
+                    }
+                }
+
+                $itemTotal = round($unitPrice * $qty, 2);
+                $subtotal += $itemTotal;
+
+                $isDiscounted = $priceOld !== null && $priceOld > $unitPrice;
+                if (!$isDiscounted) {
+                    $promoEligibleSubtotal += $itemTotal;
+                }
+
+                $resolvedItems[] = [
+                    'type' => $type,
+                    'product' => $lockedProduct,
+                    'product_id' => $type === 'product' ? $item['product_id'] : null,
+                    'gift_set_id' => $type === 'gift_set' ? $item['gift_set_id'] : null,
+                    'name' => $itemName,
+                    'brand' => $brand,
+                    'price' => $unitPrice,
+                    'qty' => $qty,
+                    'total' => $itemTotal,
+                ];
+            }
+
+            $subtotal = round($subtotal, 2);
+            $promoEligibleSubtotal = round($promoEligibleSubtotal, 2);
+
+            $freeThreshold = (float)\App\Models\Setting::getValue('free_shipping_threshold', 100.00);
+            $courierCost = (float)\App\Models\Setting::getValue('shipping_courier', 7.00);
+            $belpostCost = (float)\App\Models\Setting::getValue('shipping_belpost', 6.00);
+            $europostCost = (float)\App\Models\Setting::getValue('shipping_europost', 5.00);
+
+            $deliveryMethod = $request->delivery_method ?? 'pickup';
+            if ($deliveryMethod === 'pickup' || $subtotal >= $freeThreshold) {
+                $shipping = 0.00;
+            } elseif ($deliveryMethod === 'courier') {
+                $shipping = $courierCost;
+            } elseif ($deliveryMethod === 'belpost') {
+                $shipping = $belpostCost;
+            } elseif ($deliveryMethod === 'europost') {
+                $shipping = $europostCost;
+            } else {
+                $shipping = $courierCost;
+            }
+
+            $totals = [
+                'subtotal' => $subtotal,
+                'shipping' => $shipping,
+                'total' => round($subtotal + $shipping, 2),
+            ];
+
+            // Retrieve, lock, and recalculate promo code discount atomically
+            $promo = Session::get('promo');
+            $discount = 0;
+            if ($promo) {
+                $dbPromo = PromoCode::where('code', $promo['code'])
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($dbPromo && $dbPromo->isValidForOrder($promoEligibleSubtotal)) {
+                    $discount = $dbPromo->calculateDiscount($promoEligibleSubtotal);
+                    $dbPromo->increment('used_count');
+                } else {
+                    Session::forget('promo');
+                    $promo = null;
+                }
+            }
+
+            $authUser = Auth::user();
+            $user = $authUser ? User::where('id', $authUser->id)->lockForUpdate()->first() : null;
+
+            // Calculate points spent (max 50% of subtotal after promo code)
+            $pointsSpent = 0;
+            if ($user && Session::get('use_points', false)) {
+                $subtotalAfterPromo = max(0.0, $subtotal - $discount);
+                $maxPointsSpendable = (int)floor($subtotalAfterPromo * 0.5);
+                $pointsSpent = min($user->loyalty_points, $maxPointsSpendable);
+            }
+
+            $total = max(0.0, round($totals['total'] - $discount - $pointsSpent, 2));
+
             // Create Order (immediately completed status)
             $order = Order::create([
                 'order_number' => $orderNumber,
@@ -182,49 +243,30 @@ class OrderController extends Controller
                 'comment' => $request->comment,
             ]);
 
-            $stockWarnings = [];
-
             // Save items and update stock
-            foreach ($cart as $item) {
-                $itemName = $item['name'];
-                if ($item['type'] === 'gift_card' && !empty($item['message'])) {
-                    $itemName .= " — Пожелание: " . $item['message'];
-                }
-
+            foreach ($resolvedItems as $resolved) {
                 OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => $item['type'] === 'product' ? $item['product_id'] : null,
-                    'gift_set_id' => $item['type'] === 'gift_set' ? $item['gift_set_id'] : null,
-                    'name' => $itemName,
-                    'brand' => $item['brand'] ?? 'Kadis Gift',
-                    'price' => $item['price'],
-                    'qty' => $item['qty'],
-                    'total' => round($item['price'] * $item['qty'], 2),
+                    'product_id' => $resolved['product_id'],
+                    'gift_set_id' => $resolved['gift_set_id'],
+                    'name' => $resolved['name'],
+                    'brand' => $resolved['brand'],
+                    'price' => $resolved['price'],
+                    'qty' => $resolved['qty'],
+                    'total' => $resolved['total'],
                 ]);
 
-                // Decrease stock
-                if ($item['type'] === 'product') {
-                    $product = Product::where('id', $item['product_id'])->lockForUpdate()->first();
-                    if ($product) {
-                        if ($product->stock < $item['qty']) {
-                            throw new \DomainException("Недостаточно товара «{$product->name}» на складе");
-                        }
-                        $product->decrement('stock', $item['qty']);
-                        
-                        // Check remaining stock level
-                        $product->refresh();
-                        if ($product->stock === 0) {
-                            $stockWarnings[] = "Это был последний товар на складе! «" . $product->name . "» закончился.";
-                        } elseif ($product->stock < 5) {
-                            $stockWarnings[] = "Мало на складе! «" . $product->name . "» (осталось: " . $product->stock . " шт.)";
-                        }
+                if ($resolved['type'] === 'product' && $resolved['product']) {
+                    $product = $resolved['product'];
+                    $product->decrement('stock', $resolved['qty']);
+
+                    $product->refresh();
+                    if ($product->stock === 0) {
+                        $stockWarnings[] = "Это был последний товар на складе! «" . $product->name . "» закончился.";
+                    } elseif ($product->stock < 5) {
+                        $stockWarnings[] = "Мало на складе! «" . $product->name . "» (осталось: " . $product->stock . " шт.)";
                     }
                 }
-            }
-
-            // Increment used count on promo code
-            if ($promo) {
-                PromoCode::where('code', $promo['code'])->increment('used_count');
             }
 
             // Add loyalty points

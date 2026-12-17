@@ -238,9 +238,11 @@ class DashboardController extends Controller
     {
         $request->validate([
             'homepage_tag' => 'nullable|string|max:80',
-            'image' => 'nullable|image',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ], [
             'image.image' => 'Файл должен быть изображением.',
+            'image.mimes' => 'Допустимые форматы: JPG, PNG, WebP.',
+            'image.max' => 'Размер изображения не должен превышать 5 МБ.',
         ]);
 
         $isFeaturedNow = $request->has('is_featured');

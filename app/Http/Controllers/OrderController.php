@@ -77,19 +77,22 @@ class OrderController extends Controller
             }
         }
 
-        // If self-pickup or order >= 100 BYN, delivery is free.
-        // Otherwise: courier = 7.00 BYN, belpost = 6.00 BYN, europost = 5.00 BYN
+        $freeThreshold = (float)\App\Models\Setting::getValue('free_shipping_threshold', 100.00);
+        $courierCost = (float)\App\Models\Setting::getValue('shipping_courier', 7.00);
+        $belpostCost = (float)\App\Models\Setting::getValue('shipping_belpost', 6.00);
+        $europostCost = (float)\App\Models\Setting::getValue('shipping_europost', 5.00);
+
         $deliveryMethod = $request->delivery_method ?? 'pickup';
-        if ($deliveryMethod === 'pickup' || $subtotal >= 100) {
+        if ($deliveryMethod === 'pickup' || $subtotal >= $freeThreshold) {
             $shipping = 0.00;
         } elseif ($deliveryMethod === 'courier') {
-            $shipping = 7.00;
+            $shipping = $courierCost;
         } elseif ($deliveryMethod === 'belpost') {
-            $shipping = 6.00;
+            $shipping = $belpostCost;
         } elseif ($deliveryMethod === 'europost') {
-            $shipping = 5.00;
+            $shipping = $europostCost;
         } else {
-            $shipping = 7.00;
+            $shipping = $courierCost;
         }
         $totals = [
             'subtotal' => $subtotal,
@@ -155,11 +158,11 @@ class OrderController extends Controller
         try {
             DB::beginTransaction();
 
-            // Create Order
+            // Create Order (immediately completed status)
             $order = Order::create([
                 'order_number' => $orderNumber,
                 'user_id' => $user ? $user->id : null,
-                'status' => 'pending',
+                'status' => 'delivered',
                 'payment_method' => $request->payment_method,
                 'payment_status' => 'unpaid',
                 'delivery_method' => $request->delivery_method,
@@ -270,14 +273,29 @@ class OrderController extends Controller
             Session::forget('promo');
             Session::forget('use_points');
 
-            // Send Telegram Notification to Admin
-            try {
-                $telegramService = app(\App\Services\TelegramService::class);
-                $order->load('items');
-                $telegramService->sendOrderNotification($order, $stockWarnings);
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::error('Error sending order Telegram notification: ' . $e->getMessage());
-            }
+            // Dispatch Telegram & Customer Email notifications after HTTP response
+            $orderId = $order->id;
+            $customerEmail = $order->customer_email;
+            dispatch(function () use ($orderId, $stockWarnings, $customerEmail) {
+                $freshOrder = Order::with('items')->find($orderId);
+                if (!$freshOrder) {
+                    return;
+                }
+
+                try {
+                    app(\App\Services\TelegramService::class)->sendOrderNotification($freshOrder, $stockWarnings);
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Error sending order Telegram notification: ' . $e->getMessage());
+                }
+
+                if ($customerEmail) {
+                    try {
+                        \Illuminate\Support\Facades\Mail::to($customerEmail)->send(new \App\Mail\OrderPlacedMail($freshOrder));
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::error('Error sending order confirmation email: ' . $e->getMessage());
+                    }
+                }
+            })->afterResponse();
 
             return response()->json([
                 'success' => true,

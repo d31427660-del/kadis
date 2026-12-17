@@ -42,8 +42,9 @@ class CartController extends Controller
             }
         }
 
-        // Free shipping for orders >= 100 BYN, otherwise 7 BYN (standard courier)
-        $shipping = $subtotal >= 100 || $count == 0 ? 0 : 7.00;
+        $freeThreshold = (float)\App\Models\Setting::getValue('free_shipping_threshold', 100.00);
+        $courierCost = (float)\App\Models\Setting::getValue('shipping_courier', 7.00);
+        $shipping = $subtotal >= $freeThreshold || $count == 0 ? 0 : $courierCost;
         
         return [
             'subtotal' => round($subtotal, 2),
@@ -180,7 +181,7 @@ class CartController extends Controller
             $this->saveCart($cart);
         } elseif ($request->input('type') === 'gift_card') {
             $value = (float)$request->input('value', 100);
-            $format = $request->input('format', 'pdf');
+            $format = 'physical';
             $recipient = trim($request->input('recipient', ''));
             $message = trim($request->input('message', ''));
 
@@ -188,11 +189,7 @@ class CartController extends Controller
                 return response()->json(['error' => 'Некорректный номинал сертификата'], 400);
             }
 
-            if (!in_array($format, ['pdf', 'physical'])) {
-                return response()->json(['error' => 'Некорректный формат сертификата'], 400);
-            }
-
-            $formatText = $format === 'pdf' ? 'Электронный (PDF)' : 'Физическая карта';
+            $formatText = 'Физическая карта';
             $name = "Подарочный сертификат {$value} руб. ({$formatText})";
             if ($recipient) {
                 $name .= " — Кому: {$recipient}";

@@ -44,6 +44,21 @@
     </div>
 
     <div class="form-group">
+      <label class="form-label">SEO Meta Title</label>
+      <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', $category->meta_title) }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">SEO Meta Description</label>
+      <textarea name="meta_description" class="form-control" rows="2">{{ old('meta_description', $category->meta_description) }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">SEO-текст внизу каталога</label>
+      <textarea name="seo_text" class="form-control" rows="3">{{ old('seo_text', $category->seo_text) }}</textarea>
+    </div>
+
+    <div class="form-group">
       <label style="display:flex; align-items:center; gap:.5rem; cursor:pointer;">
         <input type="checkbox" name="is_active" value="1" @if($category->is_active) checked @endif style="accent-color:var(--gold);">
         <span>Активна</span>

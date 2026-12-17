@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'KADIS — Подарочные сертификаты')
-@section('meta_description', 'Подарочные сертификаты KADIS — идеальный подарок для ваших близких. Возможность заказать электронный (PDF) или физический сертификат любого номинала с доставкой.')
+@section('meta_description', 'Подарочные сертификаты KADIS — идеальный подарок для ваших близких. Физическая пластиковая карта в фирменном подарочном конверте номиналом от 50 до 300 рублей.')
 
 @section('content')
 <div class="page-shell">
@@ -56,7 +56,7 @@
                 <form id="giftCardForm" onsubmit="handleGiftCardSubmit(event)">
                     <div style="margin-bottom: 1.85rem;">
                         <h3 class="auth-form-label" style="margin-bottom: 0.8rem;">1. Выберите номинал</h3>
-                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem;">
+                        <div class="cert-values-grid">
                             @foreach([50, 100, 150, 200, 300] as $val)
                                 <button type="button" class="value-btn @if($val === 100) active @endif" data-value="{{ $val }}" onclick="selectValue({{ $val }}, this)" style="border: 1px solid var(--hairline-strong); background: #FFFFFF; padding: 0.72rem 0; font-family: var(--sans); font-size: 0.74rem; border-radius: 4px; font-weight: 500; color: var(--ink); cursor: pointer; transition: all 0.18s;">
                                     {{ $val }} руб.
@@ -67,22 +67,12 @@
 
                     <div style="margin-bottom: 1.85rem;">
                         <h3 class="auth-form-label" style="margin-bottom: 0.8rem;">2. Формат сертификата</h3>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
-                            <label id="formatCard-pdf" class="format-card active" style="border: 1px solid var(--accent); border-radius: 6px; padding: 1rem; cursor: pointer; display: flex; align-items: start; gap: 0.7rem; background: rgba(37,18,22,0.05);">
-                                <input type="radio" name="format" value="pdf" checked onchange="selectFormat('pdf')" style="margin-top: 3px; accent-color: var(--accent);">
-                                <div>
-                                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--ink); margin-bottom: 0.15rem;">Электронный (PDF)</div>
-                                    <div style="font-size: 0.68rem; color: var(--ink-muted);">Мгновенно на e-mail</div>
-                                </div>
-                            </label>
-
-                            <label id="formatCard-physical" class="format-card" style="border: 1px solid var(--hairline-strong); border-radius: 6px; padding: 1rem; cursor: pointer; display: flex; align-items: start; gap: 0.7rem; background: #FFFFFF;">
-                                <input type="radio" name="format" value="physical" onchange="selectFormat('physical')" style="margin-top: 3px; accent-color: var(--accent);">
-                                <div>
-                                    <div style="font-size: 0.8rem; font-weight: 600; color: var(--ink); margin-bottom: 0.15rem;">Физическая карта</div>
-                                    <div style="font-size: 0.68rem; color: var(--ink-muted);">В подарочном конверте</div>
-                                </div>
-                            </label>
+                        <div style="border: 1px solid var(--accent); border-radius: 6px; padding: 1rem; display: flex; align-items: start; gap: 0.7rem; background: rgba(37,18,22,0.05);">
+                            <span style="color: var(--accent); font-weight: 700; line-height: 1.2;">✦</span>
+                            <div>
+                                <div style="font-size: 0.82rem; font-weight: 600; color: var(--ink); margin-bottom: 0.15rem;">Физическая пластиковая карта</div>
+                                <div style="font-size: 0.72rem; color: var(--ink-muted);">В фирменном подарочном конверте с доставкой или самовывозом</div>
+                            </div>
                         </div>
                     </div>
 
@@ -118,26 +108,13 @@
 
 <script>
 let selectedValue = 100;
-let selectedFormat = 'pdf';
+const selectedFormat = 'physical';
 
 function selectValue(value, buttonEl) {
     selectedValue = value;
     document.querySelectorAll('.value-btn').forEach(btn => btn.classList.remove('active'));
     buttonEl.classList.add('active');
     document.getElementById('previewValue').textContent = value + ' руб.';
-}
-
-function selectFormat(format) {
-    selectedFormat = format;
-    document.querySelectorAll('.format-card').forEach(card => {
-        card.classList.remove('active');
-        card.style.borderColor = 'var(--hairline-strong)';
-        card.style.background = '#FFFFFF';
-    });
-    const activeCard = document.getElementById('formatCard-' + format);
-    activeCard.classList.add('active');
-    activeCard.style.borderColor = 'var(--accent)';
-    activeCard.style.background = 'rgba(37, 18, 22, 0.05)';
 }
 
 function updateRecipient(name) {

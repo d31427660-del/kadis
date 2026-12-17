@@ -46,8 +46,8 @@
         </button>
 
         <div class="header-contacts">
-            <a href="tel:+375296434494" class="header-phone">+375 (29) 643-44-94</a>
-            <span class="header-location">Минск, ул. Лобанка, 81</span>
+            <a href="tel:{{ preg_replace('/[^+\d]/', '', $siteSettings['store_phone'] ?? '+375296434494') }}" class="header-phone">{{ $siteSettings['store_phone'] ?? '+375 (29) 643-44-94' }}</a>
+            <span class="header-location">{{ $siteSettings['store_address'] ?? 'Минск, ул. Лобанка, 81' }}</span>
         </div>
 
         <a href="{{ route('home') }}" class="nav-logo">KAD<span>I</span>S</a>
@@ -264,11 +264,11 @@
                 <div class="footer-logo">KAD<span>I</span>S</div>
                 <div class="footer-email-row">
                     <svg viewBox="0 0 24 24" class="footer-mail-icon"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    <a href="mailto:kadiscosmetics@gmail.com" class="footer-email-text">kadiscosmetics@gmail.com</a>
+                    <a href="mailto:{{ $siteSettings['store_email'] ?? 'kadiscosmetics@gmail.com' }}" class="footer-email-text">{{ $siteSettings['store_email'] ?? 'kadiscosmetics@gmail.com' }}</a>
                 </div>
                 <div class="footer-socials">
-                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-round fb">f</a>
-                    <a href="https://www.instagram.com/kadis_by/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-round ig">
+                    <a href="{{ $siteSettings['store_facebook'] ?: 'https://facebook.com' }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="footer-social-round fb">f</a>
+                    <a href="{{ $siteSettings['store_instagram'] ?: 'https://www.instagram.com/kadis_by/' }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="footer-social-round ig">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                     </a>
                 </div>
@@ -416,7 +416,7 @@
                     </select>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.15rem;">
+                <div class="review-modal-row" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.15rem;">
                     <div>
                         <label class="auth-form-label">Ваше имя *</label>
                         <input type="text" name="author_name" required class="auth-form-control" placeholder="Иван" value="{{ Auth::user()->name ?? '' }}">

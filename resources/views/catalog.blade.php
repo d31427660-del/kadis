@@ -143,14 +143,6 @@
                         </button>
                     </div>
 
-                    <!-- In-Stock Filter Block -->
-                    <div class="filter-panel-card">
-                        <label style="display: flex; align-items: center; gap: 0.7rem; font-size: 0.82rem; color: var(--ink); cursor: pointer; user-select: none;">
-                            <input type="checkbox" name="in_stock" value="1" {{ $inStockOnly ? 'checked' : '' }} onchange="submitFilterForm()" style="accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer;">
-                            <span style="font-weight: 500;">Только в наличии</span>
-                        </label>
-                    </div>
-
                     <!-- Brands filter block -->
                     <div class="filter-panel-card" style="border-bottom: none;">
                         <h3 class="filter-panel-title">Бренды</h3>

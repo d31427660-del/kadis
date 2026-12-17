@@ -13,10 +13,15 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $period = in_array((int)$request->query('period', 14), [7, 30, 90], true)
+            ? (int)$request->query('period', 14)
+            : 14;
+        $periodStart = now()->subDays($period - 1)->startOfDay();
+
         $stats = [];
-        
+
         $paidOrConfirmedScope = function ($q) {
             $q->where(function ($sub) {
                 $sub->whereNotIn('status', ['pending', 'cancelled', 'refunded'])
@@ -36,12 +41,17 @@ class DashboardController extends Controller
             ->tap($paidOrConfirmedScope)
             ->sum('total');
 
+        $stats['revenue_period'] = Order::where('created_at', '>=', $periodStart)
+            ->tap($paidOrConfirmedScope)
+            ->sum('total');
+
         $stats['users_total'] = User::count();
         $stats['loyalty_points'] = User::sum('loyalty_points') ?? 0;
-        $stats['avg_check'] = Order::query()->tap($paidOrConfirmedScope)->avg('total') ?? 0;
+        $stats['avg_check'] = Order::where('created_at', '>=', $periodStart)->tap($paidOrConfirmedScope)->avg('total') ?? 0;
         $stats['products'] = Product::where('is_active', true)->count();
-        $stats['low_stock'] = Product::where('stock', '<', 5)->where('is_active', true)->count();
-        $stats['pending'] = Order::where('status', 'pending')->count();
+        $stats['low_stock'] = Product::where('stock', '>', 0)->where('stock', '<', 5)->where('is_active', true)->count();
+        $stats['out_of_stock'] = Product::where('stock', '<=', 0)->where('is_active', true)->count();
+        $stats['refunded'] = Order::where('status', 'refunded')->count();
         $stats['newsletter_count'] = NewsletterSubscriber::where('is_active', true)->count();
 
         // Recent orders
@@ -71,13 +81,13 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Option 1: Sales Chart Data (last 14 days, confirmed/paid orders)
+        // Sales Chart Data (last $period days, completed orders)
         $salesData = Order::select(
                 DB::raw('DATE(created_at) as date'),
                 DB::raw('SUM(total) as revenue'),
                 DB::raw('COUNT(id) as count')
             )
-            ->where('created_at', '>=', now()->subDays(13)->startOfDay())
+            ->where('created_at', '>=', $periodStart)
             ->tap($paidOrConfirmedScope)
             ->groupBy('date')
             ->orderBy('date', 'asc')
@@ -88,7 +98,7 @@ class DashboardController extends Controller
         $chartRevenue = [];
         $chartOrders = [];
 
-        for ($i = 13; $i >= 0; $i--) {
+        for ($i = $period - 1; $i >= 0; $i--) {
             $dateStr = now()->subDays($i)->format('Y-m-d');
             $labelStr = now()->subDays($i)->format('d.m');
             $chartLabels[] = $labelStr;
@@ -173,7 +183,8 @@ class DashboardController extends Controller
         }
 
         return view('admin.dashboard', compact(
-            'stats', 
+            'period',
+            'stats',
             'recentOrders',
             'ordersToday',
             'ordersTodayJson',

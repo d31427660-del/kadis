@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\HeroBanner;
 use App\Models\Product;
 use App\Models\GiftSet;
-use App\Models\BlogPost;
 use App\Models\Review;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,8 +14,14 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $featuredProducts = Product::where('is_featured', true)
-            ->where('is_active', true)
+        HeroBanner::ensureDefaultsSeeded();
+        $heroBanners = HeroBanner::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $featuredProducts = Product::available()
+            ->where('is_featured', true)
             ->orderBy('created_at', 'desc')
             ->limit(8)
             ->get();
@@ -66,6 +72,7 @@ class HomeController extends Controller
         $currentUser = Auth::user();
 
         return view('home', compact(
+            'heroBanners',
             'featuredProducts',
             'categories',
             'testimonials',
@@ -75,7 +82,7 @@ class HomeController extends Controller
 
     public function catalogPage(\Illuminate\Http\Request $request)
     {
-        $query = Product::where('is_active', true)->where('price', '>', 0);
+        $query = Product::available()->where('price', '>', 0);
         $filterTitle = 'Каталог товаров';
         $activeFilters = [];
 
@@ -278,8 +285,8 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        // Get all unique brands for filter sidebar
-        $filterBrands = Product::where('is_active', true)
+        // Get all unique brands for filter sidebar (only in-stock active products)
+        $filterBrands = Product::available()
             ->whereNotNull('brand')
             ->where('brand', '!=', '')
             ->distinct()
@@ -343,10 +350,10 @@ class HomeController extends Controller
             abort(404, 'Товар не найден');
         }
 
-        // Related products in the same category
-        $relatedProducts = Product::where('category_id', $product->category_id)
+        // Related products in the same category (only in-stock active products)
+        $relatedProducts = Product::available()
+            ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->where('is_active', true)
             ->limit(4)
             ->get();
 

@@ -215,4 +215,148 @@ class QaBugFixesTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Club Member');
     }
+
+    public function test_admin_profile_password_change_and_quick_product_update(): void
+    {
+        $admin = $this->createAdmin();
+        $cat = $this->createCategory();
+        $product = Product::create([
+            'category_id' => $cat->id,
+            'name' => 'Quick Edit Serum',
+            'slug' => 'quick-edit-serum',
+            'price' => 45,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        // Quick update price & stock
+        $this->actingAs($admin, 'admin')
+            ->patchJson("/admin/products/{$product->id}/quick-update", [
+                'price' => 59.50,
+                'price_old' => 75.00,
+                'stock' => 3,
+            ])
+            ->assertStatus(200)
+            ->assertJsonPath('stock', 3);
+
+        $this->assertSame(59.5, (float)$product->fresh()->price);
+        $this->assertSame(3, $product->fresh()->stock);
+
+        // Password change requires valid current password
+        $this->actingAs($admin, 'admin')
+            ->post('/admin/profile/password', [
+                'current_password' => 'wrong-pass',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertSessionHasErrors(['current_password']);
+
+        $this->actingAs($admin, 'admin')
+            ->post('/admin/profile/password', [
+                'current_password' => 'secret123',
+                'password' => 'newsecret123',
+                'password_confirmation' => 'newsecret123',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('newsecret123', $admin->fresh()->password));
+    }
+
+    public function test_admin_banners_settings_and_safe_category_delete(): void
+    {
+        $admin = $this->createAdmin();
+        $emptyCat = $this->createCategory('Пустая категория', 'empty-cat');
+        $usedCat = $this->createCategory('Категория с товаром', 'used-cat');
+        Product::create([
+            'category_id' => $usedCat->id,
+            'name' => 'Item',
+            'slug' => 'item',
+            'price' => 10,
+            'stock' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin, 'admin')
+            ->get('/admin/banners')
+            ->assertStatus(200)
+            ->assertSee('НОВАЯ КОЛЛЕКЦИЯ');
+
+        $this->actingAs($admin, 'admin')
+            ->post('/admin/settings', [
+                'store_phone' => '+375 (29) 111-22-33',
+                'store_address' => 'Минск, ул. Лобанка, 81',
+                'store_email' => 'info@kadis.by',
+                'store_hours' => '09:00 — 23:00',
+                'shipping_courier' => '8.00',
+                'shipping_belpost' => '6.00',
+                'shipping_europost' => '5.00',
+                'free_shipping_threshold' => '120.00',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('8.00', \App\Models\Setting::getValue('shipping_courier'));
+
+        // Cannot delete category with products
+        $this->actingAs($admin, 'admin')
+            ->post("/admin/categories/{$usedCat->id}/delete")
+            ->assertSessionHasErrors(['delete']);
+        $this->assertNotNull(Category::find($usedCat->id));
+
+        // Can delete empty category
+        $this->actingAs($admin, 'admin')
+            ->post("/admin/categories/{$emptyCat->id}/delete")
+            ->assertSessionHasNoErrors();
+        $this->assertNull(Category::find($emptyCat->id));
+    }
+
+    public function test_out_of_stock_products_are_hidden_from_storefront_but_direct_url_stays_open(): void
+    {
+        $cat = $this->createCategory('Уход за лицом', 'face-care');
+        $inStock = Product::create([
+            'category_id' => $cat->id,
+            'name' => 'In Stock Cream',
+            'slug' => 'in-stock-cream',
+            'brand' => 'BrandAvailable',
+            'price' => 40,
+            'stock' => 5,
+            'is_featured' => true,
+            'is_active' => true,
+        ]);
+        $outOfStock = Product::create([
+            'category_id' => $cat->id,
+            'name' => 'Hidden Zero Stock Serum',
+            'slug' => 'hidden-zero-stock-serum',
+            'brand' => 'BrandZeroOnly',
+            'price' => 60,
+            'stock' => 0,
+            'is_featured' => true,
+            'is_active' => true,
+        ]);
+
+        // Hidden on home, catalog, search, and sitemap
+        $this->get('/')->assertStatus(200)
+            ->assertSee('In Stock Cream')
+            ->assertDontSee('Hidden Zero Stock Serum');
+
+        $this->get('/catalog')->assertStatus(200)
+            ->assertSee('In Stock Cream')
+            ->assertDontSee('Hidden Zero Stock Serum')
+            ->assertDontSee('BrandZeroOnly');
+
+        $this->get('/catalog?search=Hidden')->assertStatus(200)
+            ->assertDontSee('Hidden Zero Stock Serum');
+
+        $this->get('/sitemap.xml')->assertStatus(200)
+            ->assertSee(route('product.show', $inStock->id))
+            ->assertDontSee(route('product.show', $outOfStock->id));
+
+        // Hidden in related products of in-stock item
+        $this->get(route('product.show', $inStock->id))->assertStatus(200)
+            ->assertDontSee('Hidden Zero Stock Serum');
+
+        // Direct product URL remains accessible with out-of-stock status
+        $this->get(route('product.show', $outOfStock->id))->assertStatus(200)
+            ->assertSee('Hidden Zero Stock Serum')
+            ->assertSee('Нет в наличии');
+    }
 }

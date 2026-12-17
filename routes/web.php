@@ -20,10 +20,11 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\Admin\BlogPostController as AdminBlogPostController;
 use App\Http\Controllers\Admin\PromoCodeController as AdminPromoCodeController;
 use App\Http\Controllers\Admin\SubscriberController as AdminSubscriberController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
+use App\Http\Controllers\Admin\HeroBannerController as AdminHeroBannerController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 
 // ==========================================
 // CUSTOMER & VISITOR WEB ROUTES
@@ -121,6 +122,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::post('/admin/products', [AdminProductController::class, 'store'])->name('admin.products.store');
     Route::get('/admin/products/{product}/edit', [AdminProductController::class, 'edit'])->name('admin.products.edit');
     Route::post('/admin/products/{product}/edit', [AdminProductController::class, 'update'])->name('admin.products.update');
+    Route::patch('/admin/products/{product}/quick-update', [AdminProductController::class, 'quickUpdate'])->name('admin.products.quick_update');
     Route::post('/admin/products/{product}/toggle', [AdminProductController::class, 'toggle'])->name('admin.products.toggle');
     Route::post('/admin/products/{product}/delete', [AdminProductController::class, 'destroy'])->name('admin.products.delete');
 
@@ -130,6 +132,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/admin/categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('admin.categories.edit');
     Route::post('/admin/categories/{category}/edit', [AdminCategoryController::class, 'update'])->name('admin.categories.update');
     Route::post('/admin/categories/{category}/toggle', [AdminCategoryController::class, 'toggle'])->name('admin.categories.toggle');
+    Route::post('/admin/categories/{category}/delete', [AdminCategoryController::class, 'destroy'])->name('admin.categories.delete');
 
     // Brands Management
     Route::get('/admin/brands', [AdminBrandController::class, 'index'])->name('admin.brands.index');
@@ -159,14 +162,13 @@ Route::middleware('auth:admin')->group(function () {
     Route::post('/admin/reviews/{review}/unapprove', [AdminReviewController::class, 'unapprove'])->name('admin.reviews.unapprove');
     Route::post('/admin/reviews/{review}/delete', [AdminReviewController::class, 'destroy'])->name('admin.reviews.delete');
 
-    // Blog CRUD
-    Route::get('/admin/blog', [AdminBlogPostController::class, 'index'])->name('admin.blog.index');
-    Route::get('/admin/blog/create', [AdminBlogPostController::class, 'create'])->name('admin.blog.create');
-    Route::post('/admin/blog', [AdminBlogPostController::class, 'store'])->name('admin.blog.store');
-    Route::get('/admin/blog/{blog}/edit', [AdminBlogPostController::class, 'edit'])->name('admin.blog.edit');
-    Route::post('/admin/blog/{blog}/edit', [AdminBlogPostController::class, 'update'])->name('admin.blog.update');
-    Route::post('/admin/blog/{blog}/toggle', [AdminBlogPostController::class, 'toggle'])->name('admin.blog.toggle');
-    Route::post('/admin/blog/{blog}/delete', [AdminBlogPostController::class, 'destroy'])->name('admin.blog.delete');
+    // Hero Banners CRUD
+    Route::get('/admin/banners', [AdminHeroBannerController::class, 'index'])->name('admin.banners.index');
+    Route::post('/admin/banners', [AdminHeroBannerController::class, 'store'])->name('admin.banners.store');
+    Route::get('/admin/banners/{banner}/edit', [AdminHeroBannerController::class, 'edit'])->name('admin.banners.edit');
+    Route::post('/admin/banners/{banner}/edit', [AdminHeroBannerController::class, 'update'])->name('admin.banners.update');
+    Route::post('/admin/banners/{banner}/toggle', [AdminHeroBannerController::class, 'toggle'])->name('admin.banners.toggle');
+    Route::post('/admin/banners/{banner}/delete', [AdminHeroBannerController::class, 'destroy'])->name('admin.banners.delete');
 
     // Promo Codes CRUD
     Route::get('/admin/promo-codes', [AdminPromoCodeController::class, 'index'])->name('admin.promo_codes.index');
@@ -180,6 +182,15 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/admin/newsletter', [AdminSubscriberController::class, 'index'])->name('admin.newsletter.index');
     Route::post('/admin/newsletter/{subscriber}/toggle', [AdminSubscriberController::class, 'toggle'])->name('admin.newsletter.toggle');
     Route::post('/admin/newsletter/{subscriber}/delete', [AdminSubscriberController::class, 'destroy'])->name('admin.newsletter.delete');
+
+    // Store Settings & Admin Profile
+    Route::get('/admin/settings', [AdminSettingsController::class, 'index'])->name('admin.settings.index');
+    Route::post('/admin/settings', [AdminSettingsController::class, 'update'])->name('admin.settings.update');
+    Route::post('/admin/settings/test-telegram', [AdminSettingsController::class, 'testTelegram'])->name('admin.settings.test_telegram');
+
+    Route::get('/admin/profile', [AdminAuthController::class, 'profile'])->name('admin.profile');
+    Route::post('/admin/profile', [AdminAuthController::class, 'updateProfile'])->name('admin.profile.update');
+    Route::post('/admin/profile/password', [AdminAuthController::class, 'updatePassword'])->name('admin.profile.password');
 });
 
 // Safe fallback for serving public storage files when server symlink has 403/broken permissions

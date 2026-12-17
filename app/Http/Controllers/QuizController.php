@@ -72,9 +72,9 @@ class QuizController extends Controller
         $serumCatIds = array_unique(array_merge([128], \App\Models\Category::whereIn('slug', ['serum', 'serums', 'syvorotki'])->pluck('id')->all()));
         $creamCatIds = array_unique(array_merge([125], \App\Models\Category::whereIn('slug', ['cream', 'creams', 'krema'])->pluck('id')->all()));
 
-        $cleanserQuery = Product::where('is_active', true)->whereIn('category_id', $cleanserCatIds);
-        $serumQuery = Product::where('is_active', true)->whereIn('category_id', $serumCatIds);
-        $creamQuery = Product::where('is_active', true)->whereIn('category_id', $creamCatIds);
+        $cleanserQuery = Product::available()->whereIn('category_id', $cleanserCatIds);
+        $serumQuery = Product::available()->whereIn('category_id', $serumCatIds);
+        $creamQuery = Product::available()->whereIn('category_id', $creamCatIds);
 
         // Define keywords based on the primary goal
         if ($skinGoal === 'anti-age') {
@@ -144,7 +144,7 @@ class QuizController extends Controller
         // Fetch cleanser/toner
         $cleanser = $cleanserQuery->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         if (!$cleanser) {
-            $cleanser = Product::where('is_active', true)
+            $cleanser = Product::available()
                 ->whereIn('category_id', $cleanserCatIds)
                 ->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         }
@@ -152,7 +152,7 @@ class QuizController extends Controller
         // Fetch serum
         $serum = $serumQuery->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         if (!$serum) {
-            $serum = Product::where('is_active', true)
+            $serum = Product::available()
                 ->whereIn('category_id', $serumCatIds)
                 ->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         }
@@ -160,7 +160,7 @@ class QuizController extends Controller
         // Fetch cream
         $cream = $creamQuery->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         if (!$cream) {
-            $cream = Product::where('is_active', true)
+            $cream = Product::available()
                 ->whereIn('category_id', $creamCatIds)
                 ->first(['id', 'name', 'brand', 'price', 'price_old', 'image', 'rating', 'slug']);
         }

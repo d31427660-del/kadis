@@ -167,6 +167,9 @@
         <div class="s-section">Магазин</div>
         <a href="{{ route('admin.products.index') }}" class="s-item @if(Route::is('admin.products*')) active @endif">
             <span class="s-icon">🧴</span>Товары
+            @if(($adminBadges['low_stock'] ?? 0) > 0)
+                <span class="s-badge" title="Товаров с остатком менее 5 шт.">{{ $adminBadges['low_stock'] }}</span>
+            @endif
         </a>
         <a href="{{ route('admin.categories.index') }}" class="s-item @if(Route::is('admin.categories*')) active @endif">
             <span class="s-icon">🗂️</span>Категории
@@ -179,6 +182,9 @@
         </a>
         <a href="{{ route('admin.reviews.index') }}" class="s-item @if(Route::is('admin.reviews*')) active @endif">
             <span class="s-icon">💬</span>Отзывы
+            @if(($adminBadges['reviews_pending'] ?? 0) > 0)
+                <span class="s-badge" title="Новые отзывы на модерации">{{ $adminBadges['reviews_pending'] }}</span>
+            @endif
         </a>
         <a href="{{ route('admin.promo_codes.index') }}" class="s-item @if(Route::is('admin.promo_codes*')) active @endif">
             <span class="s-icon">🎟️</span>Промокоды
@@ -187,6 +193,9 @@
             <span class="s-icon">👤</span>Пользователи
         </a>
         <div class="s-section">Контент и маркетинг</div>
+        <a href="{{ route('admin.banners.index') }}" class="s-item @if(Route::is('admin.banners*')) active @endif">
+            <span class="s-icon">🖼️</span>Баннеры на главной
+        </a>
         <a href="{{ route('admin.featured-products.index') }}" class="s-item @if(Route::is('admin.featured-products*')) active @endif">
             <span class="s-icon">★</span>Бестселлеры
         </a>
@@ -196,15 +205,24 @@
         <a href="{{ route('admin.newsletter.index') }}" class="s-item @if(Route::is('admin.newsletter*')) active @endif">
             <span class="s-icon">✉️</span>Рассылка
         </a>
+        <div class="s-section">Система</div>
+        <a href="{{ route('admin.settings.index') }}" class="s-item @if(Route::is('admin.settings*')) active @endif">
+            <span class="s-icon">⚙️</span>Настройки магазина
+        </a>
+        <a href="{{ route('admin.profile') }}" class="s-item @if(Route::is('admin.profile*')) active @endif">
+            <span class="s-icon">🔐</span>Профиль и пароль
+        </a>
     </nav>
     <div class="s-footer">
         @auth('admin')
             <div class="s-user">
-                <div class="s-avatar">{{ mb_substr(Auth::guard('admin')->user()->name, 0, 1) }}</div>
-                <div>
-                    <div class="s-uname">{{ Auth::guard('admin')->user()->name }}</div>
-                    <div class="s-urole">Администратор</div>
-                </div>
+                <a href="{{ route('admin.profile') }}" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;" title="Профиль и смена пароля">
+                    <div class="s-avatar">{{ mb_substr(Auth::guard('admin')->user()->name, 0, 1) }}</div>
+                    <div style="min-width:0;">
+                        <div class="s-uname">{{ Auth::guard('admin')->user()->name }}</div>
+                        <div class="s-urole">Администратор</div>
+                    </div>
+                </a>
                 <button class="s-logout" title="Выйти" onclick="event.preventDefault(); document.getElementById('admin-logout-form').submit();">↩</button>
                 <form id="admin-logout-form" action="{{ route('admin.logout') }}" method="POST" style="display: none;">
                     @csrf

@@ -40,33 +40,38 @@ class Order extends Model
     ];
 
     public const STATUS_LABELS = [
-        'pending' => 'Ожидает',
-        'confirmed' => 'Подтверждён',
-        'processing' => 'В обработке',
-        'shipped' => 'Отправлен',
-        'delivered' => 'Доставлен',
-        'cancelled' => 'Отменён',
+        'delivered' => 'Завершён',
+        'refunded' => 'Возврат',
+    ];
+
+    public const ALL_STATUS_LABELS = [
+        'pending' => 'Завершён',
+        'confirmed' => 'Завершён',
+        'processing' => 'Завершён',
+        'shipped' => 'Завершён',
+        'delivered' => 'Завершён',
+        'cancelled' => 'Возврат',
         'refunded' => 'Возврат',
     ];
 
     public const ALLOWED_TRANSITIONS = [
-        'pending' => ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'],
-        'confirmed' => ['confirmed', 'processing', 'shipped', 'delivered', 'cancelled'],
-        'processing' => ['processing', 'shipped', 'delivered', 'cancelled'],
-        'shipped' => ['shipped', 'delivered', 'cancelled', 'refunded'],
+        'pending' => ['delivered', 'refunded'],
+        'confirmed' => ['delivered', 'refunded'],
+        'processing' => ['delivered', 'refunded'],
+        'shipped' => ['delivered', 'refunded'],
         'delivered' => ['delivered', 'refunded'],
-        'cancelled' => ['cancelled', 'pending', 'confirmed'],
+        'cancelled' => ['delivered', 'refunded'],
         'refunded' => ['refunded'],
     ];
 
     public function getStatusLabelAttribute(): string
     {
-        return self::STATUS_LABELS[$this->status] ?? $this->status;
+        return self::ALL_STATUS_LABELS[$this->status] ?? $this->status;
     }
 
     public function canTransitionTo(string $newStatus): bool
     {
-        $allowed = self::ALLOWED_TRANSITIONS[$this->status] ?? array_keys(self::STATUS_LABELS);
+        $allowed = self::ALLOWED_TRANSITIONS[$this->status] ?? ['delivered', 'refunded'];
         return in_array($newStatus, $allowed, true);
     }
 

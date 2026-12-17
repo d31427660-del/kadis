@@ -78,7 +78,7 @@ class ReviewController extends Controller
     public function products(Request $request)
     {
         $search = trim((string)$request->query('search', ''));
-        $query = Product::where('is_active', true)->where('price', '>', 0);
+        $query = Product::available()->where('price', '>', 0);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {

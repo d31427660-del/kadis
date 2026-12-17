@@ -40,56 +40,34 @@
 <section class="hero-carousel-section" aria-label="Главные предложения">
     <div class="hero-carousel" id="heroCarousel">
         <div class="hero-carousel-track" id="heroCarouselTrack">
-            <!-- Slide 1: New Collection -->
-            <div class="hero-slide is-active">
+            @foreach ($heroBanners as $bIdx => $banner)
+            @php
+                $bannerImg = str_starts_with($banner->image, '/') || str_starts_with($banner->image, 'http')
+                    ? $banner->image
+                    : asset($banner->image);
+            @endphp
+            <div class="hero-slide {{ $bIdx === 0 ? 'is-active' : '' }}">
                 <div class="hero-slide-grid">
                     <div class="hero-slide-media">
-                        <img src="{{ asset('image/banners/hero-skincare.jpg') }}" alt="Новая коллекция KADIS">
+                        <img src="{{ $bannerImg }}" alt="{{ $banner->title }}">
                     </div>
                     <div class="hero-slide-copy">
-                        <h1 class="hero-banner-title">НОВАЯ КОЛЛЕКЦИЯ</h1>
-                        <p class="hero-banner-subtitle">
-                            <strong>КРАСОТА РОЖДАЕТСЯ ИЗНУТРИ</strong> — НАТУРАЛЬНЫЙ ПРЕМИАЛЬНЫЙ УХОД ДЛЯ СИЯНИЯ ВАШЕЙ КОЖИ
-                        </p>
-                        <a href="#products" class="hero-banner-btn">Купить</a>
-                        <p class="hero-banner-note">Без парабенов и силиконов</p>
+                        @if ($bIdx === 0)
+                            <h1 class="hero-banner-title">{{ $banner->title }}</h1>
+                        @else
+                            <h2 class="hero-banner-title">{{ $banner->title }}</h2>
+                        @endif
+                        @if ($banner->subtitle)
+                            <p class="hero-banner-subtitle">{{ $banner->subtitle }}</p>
+                        @endif
+                        <a href="{{ $banner->button_url }}" class="hero-banner-btn">{{ $banner->button_text }}</a>
+                        @if ($banner->note)
+                            <p class="hero-banner-note">{{ $banner->note }}</p>
+                        @endif
                     </div>
                 </div>
             </div>
-
-            <!-- Slide 2: Bestsellers -->
-            <div class="hero-slide">
-                <div class="hero-slide-grid">
-                    <div class="hero-slide-media">
-                        <img src="{{ asset('image/banners/hero-bestsellers.jpg') }}" alt="Хиты продаж KADIS">
-                    </div>
-                    <div class="hero-slide-copy">
-                        <h2 class="hero-banner-title">ХИТЫ ПРОДАЖ</h2>
-                        <p class="hero-banner-subtitle">
-                            <strong>MUST-HAVE</strong> СРЕДСТВА ДЛЯ ЕЖЕДНЕВНОГО УХОДА, ПРОВЕРЕННЫЕ ТЫСЯЧАМИ КЛИЕНТОВ
-                        </p>
-                        <a href="{{ route('catalog') }}?badge=Хит" class="hero-banner-btn">Купить</a>
-                        <p class="hero-banner-note">Оригинальная продукция с доставкой по Беларуси</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 3: Gift Certificates -->
-            <div class="hero-slide">
-                <div class="hero-slide-grid">
-                    <div class="hero-slide-media">
-                        <img src="{{ asset('image/banners/hero-gifts.jpg') }}" alt="Подарочные сертификаты KADIS">
-                    </div>
-                    <div class="hero-slide-copy">
-                        <h2 class="hero-banner-title">СЕРТИФИКАТЫ</h2>
-                        <p class="hero-banner-subtitle">
-                            <strong>ИДЕАЛЬНЫЙ ПОДАРОК</strong> — СВОБОДА ВЫБОРА ПРОФЕССИОНАЛЬНОЙ КОСМЕТИКИ KADIS
-                        </p>
-                        <a href="{{ route('certificates') }}" class="hero-banner-btn">Выбрать</a>
-                        <p class="hero-banner-note">Электронный PDF или карта от 50 до 300 р.</p>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
 
         <!-- Circular Hover Arrows -->
@@ -103,9 +81,9 @@
 
     <!-- Centered Pagination Dots -->
     <div class="hero-carousel-dots" id="heroCarouselDots" role="tablist" aria-label="Слайды баннера">
-        <button type="button" class="hero-carousel-dot active" data-slide="0" aria-label="Слайд 1"></button>
-        <button type="button" class="hero-carousel-dot" data-slide="1" aria-label="Слайд 2"></button>
-        <button type="button" class="hero-carousel-dot" data-slide="2" aria-label="Слайд 3"></button>
+        @foreach ($heroBanners as $bIdx => $banner)
+            <button type="button" class="hero-carousel-dot {{ $bIdx === 0 ? 'active' : '' }}" data-slide="{{ $bIdx }}" aria-label="Слайд {{ $bIdx + 1 }}"></button>
+        @endforeach
     </div>
 </section>
 
@@ -346,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
           $faqs = [
               [
                   'q' => 'Как начисляются бонусные баллы KADIS CLUB?',
-                  'a' => 'Бонусные баллы начисляются за каждую покупку, совершенную через сайт Kadis.by зарегистрированными и авторизованными пользователями. Сумма начисления составляет 3% от общей стоимости товаров в заказе. Начисление происходит автоматически после перевода заказа администратором в статус «Доставлен».'
+                  'a' => 'Бонусные баллы начисляются за каждую покупку, совершенную через сайт Kadis.by зарегистрированными и авторизованными пользователями. Сумма начисления составляет 3% от общей стоимости товаров в заказе и зачисляется автоматически сразу после оформления заказа.'
               ],
               [
                   'q' => 'Как я могу потратить накопленные бонусы?',
@@ -362,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ],
               [
                   'q' => 'Есть ли у вас в продаже подарочные сертификаты?',
-                  'a' => 'Да, на нашем сайте в разделе «Сертификаты» вы можете заказать электронные сертификаты (высылаются мгновенно в PDF формате на ваш e-mail) или физические пластиковые карты в фирменном подарочном конверте номиналом 50, 100, 150, 200 и 300 рублей.'
+                  'a' => 'Да, на нашем сайте в разделе «Сертификаты» вы можете заказать физические пластиковые подарочные карты в фирменном конверте номиналом 50, 100, 150, 200 и 300 рублей.'
               ],
           ];
         @endphp

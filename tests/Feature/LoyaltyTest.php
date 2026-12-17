@@ -266,14 +266,14 @@ class LoyaltyTest extends TestCase
         $this->actingAs($admin, 'admin');
 
         $response = $this->post("/admin/orders/{$order->id}/update", [
-            'status' => 'cancelled',
+            'status' => 'refunded',
             'payment_status' => 'unpaid',
-            'admin_note' => 'Order cancelled by customer request',
+            'admin_note' => 'Order refunded by customer request',
         ]);
 
         $response->assertStatus(302); // Redirect back
         $order->refresh();
-        $this->assertEquals('cancelled', $order->status);
+        $this->assertEquals('refunded', $order->status);
 
         // Check user balance:
         // Original: 100

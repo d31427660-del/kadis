@@ -2534,22 +2534,64 @@ body.has-cookie-banner .back-top {
   :root {
     --container-px: 1rem;
   }
+  .header-top-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    min-height: 58px;
+    padding: 0.55rem 0.75rem;
+  }
+  .nav-actions {
+    gap: 0.15rem;
+    flex-shrink: 0;
+  }
+  .header-user-pill {
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    border-radius: 50%;
+  }
   .header-user-pill .nav-user-name {
     display: none;
   }
   .header-icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
   }
   .header-icon-btn svg,
   .nav-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
   .nav-logo {
-    font-size: 1.85rem;
-    letter-spacing: 0.16em;
-    padding-left: 0.16em;
+    font-size: 1.45rem;
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+  }
+  .cart-sidebar {
+    width: 100%;
+    max-width: 100%;
+  }
+  .cart-header,
+  .cart-body,
+  .cart-footer {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .cart-item {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+  .product-card {
+    min-width: 0;
+  }
+  .product-tabs-bar {
+    gap: 1.15rem !important;
+    flex-wrap: wrap;
+  }
+  .prod-tab {
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
   .hero-slide {
     height: auto;
@@ -2583,7 +2625,7 @@ body.has-cookie-banner .back-top {
     padding: 1.6rem;
   }
   .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 0.85rem;
   }
   /* Always show quick-add circle on touch devices */
@@ -2633,5 +2675,69 @@ body.has-cookie-banner .back-top {
   .checkout-form-row {
     grid-template-columns: 1fr !important;
     gap: 0.85rem !important;
+  }
+}
+
+
+/* ─── MOBILE RESPONSIVE FIXES (CHECKOUT PAYMENT TILES, CERTIFICATES, MODALS) ─── */
+.checkout-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.85rem;
+}
+
+.checkout-option-tile {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.cert-values-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+  .checkout-summary-col {
+    position: static !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .checkout-card {
+    padding: 1.25rem 1rem !important;
+  }
+  .checkout-options-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+  .checkout-options-grid--3 {
+    grid-template-columns: 1fr !important;
+    gap: 0.65rem !important;
+  }
+  .checkout-option-tile {
+    padding: 0.85rem 0.65rem !important;
+  }
+  .checkout-promo-row {
+    flex-wrap: wrap;
+  }
+  .checkout-promo-row .auth-form-control {
+    flex: 1 1 160px;
+  }
+  .cert-values-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .review-modal-row {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .checkout-options-grid--4 {
+    grid-template-columns: 1fr !important;
+  }
+  .cert-values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

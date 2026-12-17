@@ -24,14 +24,16 @@
     <div class="stat-card-sub" style="color:var(--gold); font-weight:600;">За месяц: {{ number_format($stats['revenue_month'], 2, ',', ' ') }} р.</div>
   </div>
   <div class="stat-card">
-    <div class="stat-card-label">Новых заказов</div>
+    <div class="stat-card-label">Заказов сегодня</div>
     <div class="stat-card-value">{{ $stats['orders_today'] }}</div>
-    <div class="stat-card-sub">Ожидают обработки: <strong style="color:var(--gold);">{{ $stats['pending'] }}</strong></div>
+    <div class="stat-card-sub">
+      Склад (<a href="{{ route('admin.products.index', ['stock_filter' => 'low']) }}" style="color:#e67e22; font-weight:600;">мало: {{ $stats['low_stock'] }}</a> · <a href="{{ route('admin.products.index', ['stock_filter' => 'out']) }}" style="color:#e74c3c; font-weight:600;">нет: {{ $stats['out_of_stock'] }}</a>)
+    </div>
   </div>
   <div class="stat-card">
-    <div class="stat-card-label">Средний чек</div>
+    <div class="stat-card-label">Средний чек ({{ $period }} дн.)</div>
     <div class="stat-card-value">{{ number_format($stats['avg_check'], 2, ',', ' ') }} р.</div>
-    <div class="stat-card-sub">Всего заказов: {{ $stats['orders_total'] }}</div>
+    <div class="stat-card-sub">Всего: {{ $stats['orders_total'] }} · Возвратов: {{ $stats['refunded'] }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-card-label">Бонусный фонд клуба</div>
@@ -179,9 +181,13 @@
 <div class="admin-2col-grid" style="margin-bottom: 1.5rem;">
   <!-- Sales Analytics Chart Card -->
   <div class="card" style="margin-bottom: 0; padding: 22px;">
-    <div class="card-title" style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-weight:600; color:var(--dark);">📈 Динамика выручки и заказов (14 дней)</span>
-      <span style="font-size:11px; font-weight:normal; color:var(--mid);">Автообновление</span>
+    <div class="card-title" style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span style="font-weight:600; color:var(--dark);">📈 Динамика выручки и заказов ({{ $period }} дн.)</span>
+      <div style="display:flex; gap:4px;">
+        @foreach ([7, 14, 30, 90] as $pDays)
+          <a href="{{ route('admin.dashboard', ['period' => $pDays]) }}" class="btn btn-sm {{ (int)$period === $pDays ? 'btn-primary' : '' }}" style="font-size:10px; padding:3px 8px;">{{ $pDays }} дн.</a>
+        @endforeach
+      </div>
     </div>
     <div style="height:270px; width:100%; position:relative;">
       <canvas id="salesChart"></canvas>

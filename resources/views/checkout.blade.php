@@ -62,9 +62,9 @@
         <h1 style="font-size: clamp(1.6rem, 2.5vw, 2.1rem); font-weight: 500; color: var(--ink); margin: 0 0 2rem; line-height: 1.2;">Оформление заказа</h1>
 
         <form onsubmit="handleCheckoutPageSubmit(event)">
-            <div id="checkoutMainGrid" style="display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 3rem; align-items: start;">
+            <div id="checkoutMainGrid" class="checkout-main-grid" style="display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 3rem; align-items: start;">
                 <!-- LEFT: CHECKOUT FORM -->
-                <div>
+                <div style="min-width: 0;">
                     <div id="checkout-page-error" style="display: none; background: rgba(158,63,71,0.06); border: 1px solid var(--danger); color: var(--danger); font-size: 0.8rem; padding: 0.85rem 1rem; border-radius: 4px; margin-bottom: 1.5rem; line-height: 1.45;"></div>
 
                     <!-- Section 1: Customer Info -->
@@ -90,7 +90,7 @@
                     <div class="checkout-card">
                         <h3 class="checkout-card-title">2. Способ доставки</h3>
                         
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.85rem; margin-bottom: 1.35rem;">
+                        <div class="checkout-options-grid checkout-options-grid--4" style="margin-bottom: 1.35rem;">
                             <label class="checkout-option-tile" id="deliv-opt-pickup">
                                 <input type="radio" name="delivery_method" value="pickup" checked onchange="toggleDeliveryFields('pickup')" style="accent-color: var(--accent);">
                                 <span style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: var(--ink);">Самовывоз</span>
@@ -217,7 +217,7 @@
                     <div class="checkout-card" style="margin-bottom: 0;">
                         <h3 class="checkout-card-title">3. Способ оплаты</h3>
                         
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.85rem; margin-bottom: 1.35rem;">
+                        <div class="checkout-options-grid checkout-options-grid--3" style="margin-bottom: 1.35rem;">
                             <label class="checkout-option-tile" id="pay-opt-card">
                                 <input type="radio" name="payment_method" value="card" checked onchange="updatePaymentCardStyles('card')" style="accent-color: var(--accent);">
                                 <span id="pay-opt-card-title" style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: var(--ink);">Картой курьеру</span>
@@ -242,16 +242,16 @@
                 </div>
 
                 <!-- RIGHT: ORDER SUMMARY -->
-                <div style="position: sticky; top: 126px;">
+                <div class="checkout-summary-col" style="position: sticky; top: 126px; min-width: 0;">
                     <div class="checkout-card" style="background: var(--bg-subtle); margin-bottom: 1.25rem;">
                         <h3 class="checkout-card-title">Ваш заказ</h3>
 
                         <div id="checkoutPageItems" style="display: flex; flex-direction: column; gap: 1rem; max-height: 340px; overflow-y: auto; padding-right: 0.25rem; margin-bottom: 1.25rem;"></div>
 
                         <!-- Promo code block -->
-                        <div style="border-top: 1px solid var(--hairline); padding: 1.25rem 0 0.9rem; display: flex; gap: 0.65rem; align-items: center;">
-                            <input type="text" id="checkoutPromoInput" placeholder="Промокод" class="auth-form-control" style="background: #FFFFFF; text-transform: uppercase; padding: 0.58rem 0.85rem;">
-                            <button type="button" id="checkoutPromoBtn" onclick="handleCheckoutPagePromoAction()" class="btn-primary" style="height: 39px; padding: 0 1.15rem; font-size: 0.7rem;">Применить</button>
+                        <div class="checkout-promo-row" style="border-top: 1px solid var(--hairline); padding: 1.25rem 0 0.9rem; display: flex; gap: 0.65rem; align-items: center;">
+                            <input type="text" id="checkoutPromoInput" placeholder="Промокод" class="auth-form-control" style="background: #FFFFFF; text-transform: uppercase; padding: 0.58rem 0.85rem; min-width: 0;">
+                            <button type="button" id="checkoutPromoBtn" onclick="handleCheckoutPagePromoAction()" class="btn-primary" style="height: 39px; padding: 0 1.15rem; font-size: 0.7rem; flex-shrink: 0;">Применить</button>
                         </div>
                         <div id="checkoutPromoMessage" style="font-size: 0.76rem; margin-bottom: 0.85rem; display: none;"></div>
 

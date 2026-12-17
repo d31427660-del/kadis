@@ -33,8 +33,8 @@ class SitemapController extends Controller
             ];
         }
 
-        // 3. Products
-        $products = Product::where('is_active', true)->get();
+        // 3. Products (only in-stock active products)
+        $products = Product::available()->get();
         foreach ($products as $prod) {
             $urls[] = [
                 'loc' => route('product.show', $prod->id),

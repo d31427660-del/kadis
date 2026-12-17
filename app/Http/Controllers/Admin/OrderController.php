@@ -96,7 +96,7 @@ class OrderController extends Controller
         $order = $orderIdentifier instanceof Order ? $orderIdentifier : Order::where('id', $orderIdentifier)->orWhere('order_number', $orderIdentifier)->firstOrFail();
 
         $request->validate([
-            'status' => 'required|in:pending,confirmed,processing,shipped,delivered,cancelled,refunded',
+            'status' => 'required|in:delivered,refunded',
             'admin_note' => 'nullable|string',
         ]);
 
@@ -104,13 +104,8 @@ class OrderController extends Controller
         $newStatus = $request->status;
 
         if (!$order->canTransitionTo($newStatus)) {
-            $fromLabel = Order::STATUS_LABELS[$oldStatus] ?? $oldStatus;
-            $toLabel = Order::STATUS_LABELS[$newStatus] ?? $newStatus;
-            $hint = $oldStatus === 'delivered' && $newStatus === 'cancelled'
-                ? ' Для доставленного заказа используйте статус «Возврат средств».'
-                : '';
             return back()->withErrors([
-                'status' => "Недопустимый переход статуса заказа: «{$fromLabel}» → «{$toLabel}».{$hint}",
+                'status' => 'Заказ со статусом «Возврат» нельзя перевести обратно в «Завершён».',
             ]);
         }
 

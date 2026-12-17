@@ -444,38 +444,38 @@ class ExampleTest extends TestCase
         $orderNumber = $orderRes->json('order_number');
         $order = \App\Models\Order::where('order_number', $orderNumber)->firstOrFail();
         
-        $this->assertEquals('pending', $order->status);
+        $this->assertEquals('delivered', $order->status);
         $this->assertEquals(8, $product->fresh()->stock);
 
         // Act as admin
         $this->actingAs($admin, 'admin');
 
-        // 1. Update to processing
+        // 1. Update admin note while keeping delivered
         $res = $this->post("/admin/orders/{$order->id}/update", [
-            'status' => 'processing',
+            'status' => 'delivered',
             'admin_note' => 'Сборка заказа на складе',
         ]);
         $res->assertSessionHasNoErrors();
-        $this->assertEquals('processing', $order->fresh()->status);
+        $this->assertEquals('delivered', $order->fresh()->status);
         $this->assertEquals(8, $product->fresh()->stock);
 
-        // 2. Cancel order -> inventory should be restored to 10
-        $resCancel = $this->post("/admin/orders/{$order->id}/update", [
-            'status' => 'cancelled',
-            'admin_note' => 'Клиент отказался',
+        // 2. Refund order -> inventory should be restored to 10
+        $resRefund = $this->post("/admin/orders/{$order->id}/update", [
+            'status' => 'refunded',
+            'admin_note' => 'Клиент вернул товар',
         ]);
-        $resCancel->assertSessionHasNoErrors();
-        $this->assertEquals('cancelled', $order->fresh()->status);
+        $resRefund->assertSessionHasNoErrors();
+        $this->assertEquals('refunded', $order->fresh()->status);
         $this->assertEquals(10, $product->fresh()->stock);
 
-        // 3. Re-open order to confirmed -> inventory should be deducted back to 8
+        // 3. Re-opening refunded order back to delivered should be blocked
         $resReopen = $this->post("/admin/orders/{$order->id}/update", [
-            'status' => 'confirmed',
-            'admin_note' => 'Клиент передумал, заказ восстановлен',
+            'status' => 'delivered',
+            'admin_note' => 'Попытка вернуть в завершённые',
         ]);
-        $resReopen->assertSessionHasNoErrors();
-        $this->assertEquals('confirmed', $order->fresh()->status);
-        $this->assertEquals(8, $product->fresh()->stock);
+        $resReopen->assertSessionHasErrors(['status']);
+        $this->assertEquals('refunded', $order->fresh()->status);
+        $this->assertEquals(10, $product->fresh()->stock);
     }
 
     public function test_seo_sitemap_and_schema_markup(): void

@@ -6,15 +6,29 @@
 @section('content')
 <div class="admin-filter-bar">
   <form method="GET" class="admin-filter-form">
-    <input type="text" name="search" class="form-control" placeholder="Поиск..." value="{{ $search }}" style="max-width:260px;">
-    <select name="cat" class="form-control" style="width:210px;">
+    <input type="text" name="search" class="form-control" placeholder="Поиск по названию, SKU, бренду..." value="{{ $search }}" style="max-width:240px;">
+    <select name="cat" class="form-control" style="width:190px;">
       <option value="">Все категории</option>
       @foreach ($categories as $cat)
         <option value="{{ $cat->id }}" @if($catFilter == $cat->id) selected @endif>{{ $cat->parent ? $cat->parent->name . ' / ' : '' }}{{ $cat->name }}</option>
       @endforeach
     </select>
+    <select name="brand" class="form-control" style="width:165px;">
+      <option value="">Все бренды</option>
+      @foreach ($brands as $b)
+        <option value="{{ $b }}" @if(($brandFilter ?? '') === $b) selected @endif>{{ $b }}</option>
+      @endforeach
+    </select>
+    <select name="stock_filter" class="form-control" style="width:175px;">
+      <option value="">Все товары</option>
+      <option value="low" @if(($stockFilter ?? '') === 'low') selected @endif>Мало на складе (1–4)</option>
+      <option value="out" @if(($stockFilter ?? '') === 'out') selected @endif>Нет в наличии (0)</option>
+      <option value="active" @if(($stockFilter ?? '') === 'active') selected @endif>Только активные</option>
+      <option value="hidden" @if(($stockFilter ?? '') === 'hidden') selected @endif>Скрытые</option>
+      <option value="featured" @if(($stockFilter ?? '') === 'featured') selected @endif>Бестселлеры (на главной)</option>
+    </select>
     <button type="submit" class="btn btn-primary">Найти</button>
-    @if ($search || $catFilter)
+    @if ($search || $catFilter || ($brandFilter ?? '') || ($stockFilter ?? ''))
       <a href="{{ route('admin.products.index') }}" class="btn">Сбросить</a>
     @endif
   </form>
@@ -29,29 +43,32 @@
           <th>ID</th>
           <th>Название</th>
           <th>Категория</th>
-          <th>Цена</th>
-          <th>Склад</th>
+          <th>Цена / Старая цена (р.)</th>
+          <th>Склад (шт.)</th>
           <th>Статус</th>
           <th>Действия</th>
         </tr>
       </thead>
       <tbody>
         @foreach ($products as $p)
-        <tr>
+        <tr id="prod-row-{{ $p->id }}">
           <td>{{ $p->id }}</td>
           <td>
             <div class="td-name">{{ $p->name }}</div>
             <div style="font-size:.7rem; color:#7A5A62;">{{ $p->brand }} @if($p->sku) · {{ $p->sku }} @endif</div>
           </td>
           <td>{{ $p->category ? $p->category->name : '—' }}</td>
-          <td class="td-price">
-            {{ number_format($p->price, 2, ',', ' ') }} р.
-            @if ($p->price_old)
-              <br><span style="font-size:.7rem; text-decoration:line-through; color:#7A5A62;">{{ number_format($p->price_old, 2, ',', ' ') }} р.</span>
-            @endif
+          <td>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
+              <input type="number" step="0.01" min="0" value="{{ $p->price }}" class="form-control quick-price" data-id="{{ $p->id }}" style="width:82px; padding:5px 7px; font-size:12px;" title="Текущая цена">
+              <input type="number" step="0.01" min="0" value="{{ $p->price_old }}" placeholder="Старая" class="form-control quick-price-old" data-id="{{ $p->id }}" style="width:76px; padding:5px 7px; font-size:11px; color:var(--mid);" title="Старая цена">
+            </div>
           </td>
           <td>
-            <span @if($p->stock < 5) style="color:#e74c3c; font-weight:600;" @endif>{{ $p->stock }}</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
+              <input type="number" min="0" value="{{ $p->stock }}" class="form-control quick-stock" data-id="{{ $p->id }}" style="width:66px; padding:5px 7px; font-size:12px; {{ $p->stock < 5 ? 'border-color:#e74c3c; color:#e74c3c; font-weight:600;' : '' }}" title="Остаток на складе">
+              <button type="button" onclick="quickSaveProduct({{ $p->id }}, this)" class="btn btn-sm" title="Сохранить цену и остаток" style="white-space:nowrap;">💾</button>
+            </div>
           </td>
           <td>
             <span class="badge" style="background:{{ $p->is_active ? '#D4EDDA' : '#F8D7DA' }}; color:{{ $p->is_active ? '#155724' : '#721C24' }}">
@@ -62,7 +79,7 @@
             @endif
           </td>
           <td>
-            <div style="display:flex; gap:.4rem;">
+            <div style="display:flex; gap:.4rem; flex-wrap:nowrap;">
               <a href="{{ route('admin.products.edit', $p->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
               <form method="POST" action="{{ route('admin.products.toggle', $p->id) }}" style="display:inline;">
                 @csrf
@@ -99,4 +116,53 @@
     </div>
   @endif
 </div>
+
+<script>
+async function quickSaveProduct(id, btn) {
+  const row = document.getElementById('prod-row-' + id);
+  const priceEl = row.querySelector('.quick-price');
+  const priceOldEl = row.querySelector('.quick-price-old');
+  const stockEl = row.querySelector('.quick-stock');
+
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳';
+
+  try {
+    const res = await fetch(`/admin/products/${id}/quick-update`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        price: priceEl.value,
+        price_old: priceOldEl.value === '' ? null : priceOldEl.value,
+        stock: stockEl.value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      const msg = data.errors ? Object.values(data.errors).flat()[0] : (data.message || 'Ошибка сохранения');
+      alert(msg);
+    } else {
+      btn.textContent = '✓';
+      row.style.background = '#eafaf1';
+      stockEl.style.borderColor = data.stock < 5 ? '#e74c3c' : '';
+      stockEl.style.color = data.stock < 5 ? '#e74c3c' : '';
+      stockEl.style.fontWeight = data.stock < 5 ? '600' : '';
+      setTimeout(() => {
+        row.style.background = '';
+        btn.textContent = orig;
+      }, 1100);
+    }
+  } catch (e) {
+    alert('Ошибка сети при сохранении.');
+    btn.textContent = orig;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
 @endsection

@@ -22,7 +22,7 @@ class WishlistController extends Controller
 
         $products = $wishlistItems->map(function ($item) {
             return $item->product;
-        })->filter();
+        })->filter(fn ($p) => $p && $p->is_active && $p->stock > 0);
 
         return response()->json([
             'success' => true,

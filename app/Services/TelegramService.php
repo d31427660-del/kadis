@@ -44,12 +44,14 @@ class TelegramService
 
         foreach ($chatIds as $id) {
             try {
-                $response = Http::post("https://api.telegram.org/bot{$this->botToken}/sendMessage", [
-                    'chat_id' => $id,
-                    'text' => $text,
-                    'parse_mode' => 'HTML',
-                    'disable_web_page_preview' => true,
-                ]);
+                $response = Http::timeout(5)
+                    ->retry(2, 200)
+                    ->post("https://api.telegram.org/bot{$this->botToken}/sendMessage", [
+                        'chat_id' => $id,
+                        'text' => $text,
+                        'parse_mode' => 'HTML',
+                        'disable_web_page_preview' => true,
+                    ]);
 
                 if (!$response->successful()) {
                     Log::error("Telegram API error response for chat ID {$id}: " . $response->body());

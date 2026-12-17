@@ -34,7 +34,19 @@
       </div>
       <div class="form-group">
         <label class="form-label">Описание</label>
-        <textarea name="description" class="form-control" rows="3" placeholder="Описание категории..."></textarea>
+        <textarea name="description" class="form-control" rows="2" placeholder="Описание категории..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SEO Meta Title</label>
+        <input type="text" name="meta_title" class="form-control" placeholder="Заголовок для поисковиков">
+      </div>
+      <div class="form-group">
+        <label class="form-label">SEO Meta Description</label>
+        <textarea name="meta_description" class="form-control" rows="2" placeholder="Описание для сниппета в Google/Яндекс"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">SEO-текст внизу каталога</label>
+        <textarea name="seo_text" class="form-control" rows="2" placeholder="Текст для нижней части страницы категории..."></textarea>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;">Создать категорию</button>
     </form>
@@ -75,12 +87,18 @@
               </span>
             </td>
             <td>
-              <div style="display:flex; gap:.4rem;">
+              <div style="display:flex; gap:.4rem; flex-wrap:nowrap;">
                 <a href="{{ route('admin.categories.edit', $cat->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
                 <form method="POST" action="{{ route('admin.categories.toggle', $cat->id) }}" style="display:inline;">
                   @csrf
                   <button type="submit" class="btn btn-secondary btn-sm">{{ $cat->is_active ? 'Деактивировать' : 'Активировать' }}</button>
                 </form>
+                @if(($cat->products_count ?? 0) === 0 && ($cat->children_count ?? 0) === 0)
+                  <form method="POST" action="{{ route('admin.categories.delete', $cat->id) }}" style="display:inline;" onsubmit="return confirm('Удалить пустую категорию «{{ $cat->name }}»?')">
+                    @csrf
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                  </form>
+                @endif
               </div>
             </td>
           </tr>

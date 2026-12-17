@@ -69,6 +69,11 @@ class Product extends Model
         return str_replace(["\xc2\xa0", '&nbsp;'], ' ', $decoded);
     }
 
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_active', true)->where('stock', '>', 0);
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);

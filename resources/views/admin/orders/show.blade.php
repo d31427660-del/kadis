@@ -143,7 +143,11 @@
           </select>
           @if($order->status === 'delivered')
             <div style="font-size:11px; color:var(--mid); margin-top:6px;">
-              Доставленный заказ нельзя отменить напрямую — при необходимости оформите «Возврат».
+              Заказ завершён. При возврате товара выберите статус «Возврат» — остатки и бонусы будут пересчитаны автоматически.
+            </div>
+          @elseif($order->status === 'refunded')
+            <div style="font-size:11px; color:var(--red); margin-top:6px;">
+              По заказу оформлен возврат. Повторный перевод в «Завершён» заблокирован.
             </div>
           @endif
         </div>

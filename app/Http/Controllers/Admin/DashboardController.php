@@ -89,7 +89,7 @@ class DashboardController extends Controller
             )
             ->where('created_at', '>=', $periodStart)
             ->tap($paidOrConfirmedScope)
-            ->groupBy('date')
+            ->groupBy(DB::raw('DATE(created_at)'))
             ->orderBy('date', 'asc')
             ->get()
             ->keyBy('date');

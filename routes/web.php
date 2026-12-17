@@ -195,12 +195,21 @@ Route::middleware('auth:admin')->group(function () {
 
 // Safe fallback for serving public storage files when server symlink has 403/broken permissions
 Route::get('/storage/{path}', function (string $path) {
-    $safePath = ltrim(str_replace('..', '', $path), '/');
-    $fullPath = storage_path('app/public/' . $safePath);
-    if (!is_file($fullPath)) {
+    $baseDir = realpath(storage_path('app/public'));
+    if ($baseDir === false) {
         abort(404);
     }
-    return response()->file($fullPath, [
+
+    $realPath = realpath($baseDir . DIRECTORY_SEPARATOR . ltrim($path, '/\\'));
+    if (
+        $realPath === false ||
+        !str_starts_with($realPath, $baseDir . DIRECTORY_SEPARATOR) ||
+        !is_file($realPath)
+    ) {
+        abort(404);
+    }
+
+    return response()->file($realPath, [
         'Cache-Control' => 'public, max-age=2592000',
     ]);
 })->where('path', '.*');

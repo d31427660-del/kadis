@@ -207,7 +207,7 @@ class OrderController extends Controller
                     $product = Product::where('id', $item['product_id'])->lockForUpdate()->first();
                     if ($product) {
                         if ($product->stock < $item['qty']) {
-                            throw new \Exception("Недостаточно товара «{$product->name}» на складе");
+                            throw new \DomainException("Недостаточно товара «{$product->name}» на складе");
                         }
                         $product->decrement('stock', $item['qty']);
                         
@@ -305,9 +305,15 @@ class OrderController extends Controller
                 'message' => 'Заказ успешно оформлен! Номер заказа: ' . $orderNumber,
             ]);
 
-        } catch (\Exception $e) {
+        } catch (\DomainException $e) {
             DB::rollBack();
-            return response()->json(['error' => $e->getMessage() ?: 'Ошибка при оформлении заказа. Попробуйте ещё раз.'], 500);
+            return response()->json(['error' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Order placement failed: ' . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+            return response()->json(['error' => 'Ошибка при оформлении заказа. Попробуйте ещё раз.'], 500);
         }
     }
 

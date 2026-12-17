@@ -14,7 +14,7 @@
     <meta property="og:url" content="@yield('canonical_url', url()->current())">
     <meta property="og:title" content="@yield('title', 'KADIS — Премиальная косметика')">
     <meta property="og:description" content="@yield('meta_description', 'Натуральная премиальная косметика из Беларуси. Без парабенов, без силиконов.')">
-    <meta property="og:image" content="@yield('og_image', asset('image/logo.png'))">
+    <meta property="og:image" content="@yield('og_image', asset('image/catalog/Logo/logo_cycle_1.png'))">
     <meta property="og:site_name" content="KADIS">
 
     <!-- Twitter -->
@@ -22,7 +22,7 @@
     <meta property="twitter:url" content="{{ url()->current() }}">
     <meta property="twitter:title" content="@yield('title', 'KADIS — Премиальная косметика')">
     <meta property="twitter:description" content="@yield('meta_description', 'Натуральная премиальная косметика из Беларуси. Без парабенов, без силиконов.')">
-    <meta property="twitter:image" content="@yield('og_image', asset('image/logo.png'))">
+    <meta property="twitter:image" content="@yield('og_image', asset('image/catalog/Logo/logo_cycle_1.png'))">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

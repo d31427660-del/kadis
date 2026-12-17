@@ -359,4 +359,51 @@ class QaBugFixesTest extends TestCase
             ->assertSee('Hidden Zero Stock Serum')
             ->assertSee('Нет в наличии');
     }
+
+    public function test_production_hardening_storage_traversal_promo_retention_and_oauth_fallback(): void
+    {
+        // 1. Directory traversal bypass attempts on /storage/{path} must be blocked (403 or 404) and never leak file contents
+        foreach (['/storage/....//....//composer.json', '/storage/....//....//.env', '/storage/..%2F..%2Fcomposer.json'] as $maliciousPath) {
+            $res = $this->get($maliciousPath);
+            $this->assertTrue(in_array($res->status(), [403, 404], true));
+            $this->assertStringNotContainsString('laravel/framework', (string)$res->getContent());
+            $this->assertStringNotContainsString('APP_KEY', (string)$res->getContent());
+        }
+
+        // 2. Unconfigured Google OAuth redirects gracefully to /login instead of 500
+        config(['services.google.client_id' => '', 'services.google.client_secret' => '']);
+        $this->get('/auth/google/redirect')->assertRedirect('/login');
+
+        // 3. Promo code stays active on /checkout when background /api/wishlist/ids is requested,
+        //    and clears only when navigating to another HTML page like /about
+        $cat = $this->createCategory('Promo Cat', 'promo-cat');
+        $product = Product::create([
+            'category_id' => $cat->id,
+            'name' => 'Promo Serum',
+            'slug' => 'promo-serum',
+            'price' => 100,
+            'stock' => 5,
+            'is_active' => true,
+        ]);
+        PromoCode::create([
+            'code' => 'PROD10',
+            'discount_type' => 'percent',
+            'discount_value' => 10,
+            'min_order' => 0,
+            'is_active' => true,
+        ]);
+
+        $this->postJson('/api/cart/add', ['product_id' => $product->id, 'qty' => 1])->assertStatus(200);
+        $this->postJson('/api/cart/promo', ['code' => 'PROD10'])->assertStatus(200);
+
+        // Background AJAX calls on checkout must NOT wipe promo
+        $this->getJson('/api/wishlist/ids')->assertStatus(200);
+        $this->getJson('/api/cart')->assertStatus(200)
+            ->assertJsonPath('totals.discount', 10);
+
+        // Navigating away to /about clears promo
+        $this->get('/about')->assertStatus(200);
+        $this->getJson('/api/cart')->assertStatus(200)
+            ->assertJsonPath('totals.discount', 0);
+    }
 }

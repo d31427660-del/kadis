@@ -387,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
   "{{ '@' }}type": "Organization",
   "name": "KADIS",
   "url": "{{ url('/') }}",
-  "logo": "{{ asset('image/logo.png') }}",
+  "logo": "{{ asset('image/catalog/Logo/logo_cycle_1.png') }}",
   "description": "Натуральная премиальная косметика из Беларуси. Без парабенов, без силиконов.",
   "address": {
     "{{ '@' }}type": "PostalAddress",

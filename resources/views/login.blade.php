@@ -77,6 +77,7 @@
                 <button type="submit" class="auth-form-btn">Создать аккаунт</button>
             </form>
 
+            @if(!empty(config('services.google.client_id')) && !empty(config('services.google.client_secret')))
             <!-- Separator and Google Login -->
             <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 10px;">
                 <span style="flex: 1; height: 1px; background: var(--hairline);"></span>
@@ -93,6 +94,7 @@
                 </svg>
                 Войти через Google
             </a>
+            @endif
         </div>
     </div>
 </div>

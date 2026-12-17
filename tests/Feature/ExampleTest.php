@@ -408,7 +408,7 @@ class ExampleTest extends TestCase
             'payment_method' => 'card',
         ]);
 
-        $res->assertStatus(500);
+        $res->assertStatus(422);
         $this->assertStringContainsString('Недостаточно товара', $res->json('error'));
     }
 

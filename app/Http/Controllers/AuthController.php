@@ -46,14 +46,21 @@ class AuthController extends Controller
             ->update(['user_id' => $user->id]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        // Send Telegram Notification to Admin
-        try {
-            $telegramService = app(\App\Services\TelegramService::class);
-            $telegramService->sendUserRegistrationNotification($user, 'Email');
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Error sending user registration Telegram notification: ' . $e->getMessage());
-        }
+        // Send Telegram Notification to Admin asynchronously after response
+        $registeredUserId = $user->id;
+        dispatch(function () use ($registeredUserId) {
+            $freshUser = User::find($registeredUserId);
+            if (!$freshUser) {
+                return;
+            }
+            try {
+                app(\App\Services\TelegramService::class)->sendUserRegistrationNotification($freshUser, 'Email');
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Error sending user registration Telegram notification: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         return response()->json([
             'success' => true,
@@ -107,6 +114,7 @@ class AuthController extends Controller
         }
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return response()->json([
             'success' => true,
@@ -209,6 +217,10 @@ class AuthController extends Controller
 
     public function redirectToGoogle()
     {
+        if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
+            return redirect()->route('login')->with('error', 'Вход через Google временно недоступен. Пожалуйста, войдите с помощью Email и пароля.');
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -240,13 +252,19 @@ class AuthController extends Controller
                         'loyalty_points' => 0,
                     ]);
 
-                    // Send Telegram Notification to Admin
-                    try {
-                        $telegramService = app(\App\Services\TelegramService::class);
-                        $telegramService->sendUserRegistrationNotification($user, 'Google');
-                    } catch (\Exception $e) {
-                        \Illuminate\Support\Facades\Log::error('Error sending Google registration Telegram notification: ' . $e->getMessage());
-                    }
+                    // Send Telegram Notification to Admin asynchronously after response
+                    $googleUserId = $user->id;
+                    dispatch(function () use ($googleUserId) {
+                        $freshUser = User::find($googleUserId);
+                        if (!$freshUser) {
+                            return;
+                        }
+                        try {
+                            app(\App\Services\TelegramService::class)->sendUserRegistrationNotification($freshUser, 'Google');
+                        } catch (\Throwable $e) {
+                            \Illuminate\Support\Facades\Log::error('Error sending Google registration Telegram notification: ' . $e->getMessage());
+                        }
+                    })->afterResponse();
                 }
             }
             

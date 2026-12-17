@@ -13,15 +13,12 @@ class CartController extends Controller
 {
     private function getCart()
     {
-        $cart = Session::get('cart', []);
-        \Log::info('Cart GET [Session ID: ' . Session::getId() . ']: ' . json_encode($cart));
-        return $cart;
+        return Session::get('cart', []);
     }
 
     private function saveCart($cart)
     {
         Session::put('cart', $cart);
-        \Log::info('Cart SAVE [Session ID: ' . Session::getId() . ']: ' . json_encode($cart));
         Session::save();
     }
 

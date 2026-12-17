@@ -27,6 +27,14 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
+        if ($categories->isEmpty()) {
+            $categories = Category::where('is_active', true)
+                ->whereNull('parent_id')
+                ->orderBy('sort_order')
+                ->limit(3)
+                ->get();
+        }
+
         $testimonials = Review::where('is_approved', true)
             ->orderBy('created_at', 'desc')
             ->limit(3)

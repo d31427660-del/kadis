@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -19,8 +20,8 @@ class DashboardController extends Controller
             ? (int)$request->query('period', 14)
             : 14;
         $periodStart = now()->subDays($period - 1)->startOfDay();
-
-        $stats = [];
+        $todayStart = today()->startOfDay();
+        $monthStart = now()->startOfMonth();
 
         $paidOrConfirmedScope = function ($q) {
             $q->where(function ($sub) {
@@ -29,89 +30,128 @@ class DashboardController extends Controller
             });
         };
 
-        $stats['orders_today'] = Order::whereDate('created_at', today())->count();
-        $stats['orders_total'] = Order::count();
+        $cacheTtl = app()->environment('testing') ? 0 : 60;
+        $cached = Cache::remember("admin_dashboard_v2_{$period}", $cacheTtl, function () use ($period, $periodStart, $todayStart, $monthStart, $paidOrConfirmedScope) {
+            $paidCond = "(status NOT IN ('pending','cancelled','refunded') OR payment_status = 'paid')";
 
-        $stats['revenue_today'] = Order::whereDate('created_at', today())
-            ->tap($paidOrConfirmedScope)
-            ->sum('total');
+            $orderAgg = DB::table('orders')->selectRaw("
+                COUNT(*) as orders_total,
+                SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as orders_today,
+                SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END) as refunded,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND {$paidCond} THEN total ELSE 0 END), 0) as revenue_today,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND {$paidCond} THEN total ELSE 0 END), 0) as revenue_month,
+                COALESCE(SUM(CASE WHEN created_at >= ? AND {$paidCond} THEN total ELSE 0 END), 0) as revenue_period,
+                COALESCE(AVG(CASE WHEN created_at >= ? AND {$paidCond} THEN total ELSE NULL END), 0) as avg_check
+            ", [$todayStart, $todayStart, $monthStart, $periodStart, $periodStart])->first();
 
-        $stats['revenue_month'] = Order::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->tap($paidOrConfirmedScope)
-            ->sum('total');
+            $userAgg = DB::table('users')->selectRaw('COUNT(*) as users_total, COALESCE(SUM(loyalty_points), 0) as loyalty_points')->first();
 
-        $stats['revenue_period'] = Order::where('created_at', '>=', $periodStart)
-            ->tap($paidOrConfirmedScope)
-            ->sum('total');
+            $prodAgg = DB::table('products')->selectRaw("
+                SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as products_active,
+                SUM(CASE WHEN is_active = 1 AND stock > 0 AND stock < 5 THEN 1 ELSE 0 END) as low_stock,
+                SUM(CASE WHEN is_active = 1 AND stock <= 0 THEN 1 ELSE 0 END) as out_of_stock
+            ")->first();
 
-        $stats['users_total'] = User::count();
-        $stats['loyalty_points'] = User::sum('loyalty_points') ?? 0;
-        $stats['avg_check'] = Order::where('created_at', '>=', $periodStart)->tap($paidOrConfirmedScope)->avg('total') ?? 0;
-        $stats['products'] = Product::where('is_active', true)->count();
-        $stats['low_stock'] = Product::where('stock', '>', 0)->where('stock', '<', 5)->where('is_active', true)->count();
-        $stats['out_of_stock'] = Product::where('stock', '<=', 0)->where('is_active', true)->count();
-        $stats['refunded'] = Order::where('status', 'refunded')->count();
-        $stats['newsletter_count'] = NewsletterSubscriber::where('is_active', true)->count();
+            $stats = [
+                'orders_today' => (int)($orderAgg->orders_today ?? 0),
+                'orders_total' => (int)($orderAgg->orders_total ?? 0),
+                'revenue_today' => (float)($orderAgg->revenue_today ?? 0),
+                'revenue_month' => (float)($orderAgg->revenue_month ?? 0),
+                'revenue_period' => (float)($orderAgg->revenue_period ?? 0),
+                'avg_check' => (float)($orderAgg->avg_check ?? 0),
+                'refunded' => (int)($orderAgg->refunded ?? 0),
+                'users_total' => (int)($userAgg->users_total ?? 0),
+                'loyalty_points' => (int)($userAgg->loyalty_points ?? 0),
+                'products' => (int)($prodAgg->products_active ?? 0),
+                'low_stock' => (int)($prodAgg->low_stock ?? 0),
+                'out_of_stock' => (int)($prodAgg->out_of_stock ?? 0),
+            ];
 
-        // Recent orders
+            $topProducts = DB::table('order_items')
+                ->join('products', 'products.id', '=', 'order_items.product_id')
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->select('products.name', 'products.brand', DB::raw('SUM(order_items.qty) as sold'), DB::raw('SUM(order_items.total) as revenue'))
+                ->where(function ($q) {
+                    $q->whereNotIn('orders.status', ['pending', 'cancelled', 'refunded'])
+                      ->orWhere('orders.payment_status', 'paid');
+                })
+                ->groupBy('order_items.product_id', 'products.name', 'products.brand')
+                ->orderBy('sold', 'desc')
+                ->limit(5)
+                ->get();
+
+            $salesData = Order::select(
+                    DB::raw('DATE(created_at) as date'),
+                    DB::raw('SUM(total) as revenue'),
+                    DB::raw('COUNT(id) as count')
+                )
+                ->where('created_at', '>=', $periodStart)
+                ->tap($paidOrConfirmedScope)
+                ->groupBy(DB::raw('DATE(created_at)'))
+                ->orderBy('date', 'asc')
+                ->get()
+                ->keyBy('date');
+
+            $chartLabels = [];
+            $chartRevenue = [];
+            $chartOrders = [];
+
+            for ($i = $period - 1; $i >= 0; $i--) {
+                $dateStr = now()->subDays($i)->format('Y-m-d');
+                $chartLabels[] = now()->subDays($i)->format('d.m');
+                if (isset($salesData[$dateStr])) {
+                    $chartRevenue[] = (float)$salesData[$dateStr]->revenue;
+                    $chartOrders[] = (int)$salesData[$dateStr]->count;
+                } else {
+                    $chartRevenue[] = 0.0;
+                    $chartOrders[] = 0;
+                }
+            }
+
+            $categorySales = DB::table('order_items')
+                ->join('products', 'products.id', '=', 'order_items.product_id')
+                ->join('categories', 'categories.id', '=', 'products.category_id')
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->select('categories.name', DB::raw('SUM(order_items.total) as total'))
+                ->where(function ($q) {
+                    $q->whereNotIn('orders.status', ['pending', 'cancelled', 'refunded'])
+                      ->orWhere('orders.payment_status', 'paid');
+                })
+                ->groupBy('categories.id', 'categories.name')
+                ->orderBy('total', 'desc')
+                ->limit(4)
+                ->get();
+
+            $catLabels = [];
+            $catValues = [];
+            foreach ($categorySales as $cs) {
+                $catLabels[] = $cs->name;
+                $catValues[] = round((float)$cs->total, 2);
+            }
+
+            return compact('stats', 'topProducts', 'chartLabels', 'chartRevenue', 'chartOrders', 'catLabels', 'catValues');
+        });
+
+        $stats = $cached['stats'];
+        $topProducts = $cached['topProducts'];
+        $chartLabels = $cached['chartLabels'];
+        $chartRevenue = $cached['chartRevenue'];
+        $chartOrders = $cached['chartOrders'];
+        $catLabels = $cached['catLabels'];
+        $catValues = $cached['catValues'];
+
+        // Fresh operational lists (not cached so new orders appear immediately)
         $recentOrders = Order::withCount('items')
             ->orderBy('created_at', 'desc')
             ->limit(8)
             ->get();
 
-        // Top products (confirmed/paid orders only)
-        $topProducts = DB::table('order_items')
-            ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->select('products.name', 'products.brand', DB::raw('SUM(order_items.qty) as sold'), DB::raw('SUM(order_items.total) as revenue'))
-            ->where(function ($q) {
-                $q->whereNotIn('orders.status', ['pending', 'cancelled', 'refunded'])
-                  ->orWhere('orders.payment_status', 'paid');
-            })
-            ->groupBy('order_items.product_id', 'products.name', 'products.brand')
-            ->orderBy('sold', 'desc')
-            ->limit(5)
-            ->get();
-
-        // Option 2: Low Stock Products specific list
         $lowStockProducts = Product::where('stock', '<', 5)
             ->where('is_active', true)
             ->orderBy('stock', 'asc')
             ->limit(5)
             ->get();
 
-        // Sales Chart Data (last $period days, completed orders)
-        $salesData = Order::select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(total) as revenue'),
-                DB::raw('COUNT(id) as count')
-            )
-            ->where('created_at', '>=', $periodStart)
-            ->tap($paidOrConfirmedScope)
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->orderBy('date', 'asc')
-            ->get()
-            ->keyBy('date');
-
-        $chartLabels = [];
-        $chartRevenue = [];
-        $chartOrders = [];
-
-        for ($i = $period - 1; $i >= 0; $i--) {
-            $dateStr = now()->subDays($i)->format('Y-m-d');
-            $labelStr = now()->subDays($i)->format('d.m');
-            $chartLabels[] = $labelStr;
-            if (isset($salesData[$dateStr])) {
-                $chartRevenue[] = (float)$salesData[$dateStr]->revenue;
-                $chartOrders[] = (int)$salesData[$dateStr]->count;
-            } else {
-                $chartRevenue[] = 0.0;
-                $chartOrders[] = 0;
-            }
-        }
-
-        // Orders placed today with items for quick view and courier batch copy
         $ordersToday = Order::with('items')
             ->whereDate('created_at', today())
             ->orderBy('created_at', 'desc')
@@ -122,21 +162,6 @@ class DashboardController extends Controller
         })->count();
 
         $ordersAfter18Count = $ordersToday->count() - $ordersBefore18Count;
-
-        // Category sales distribution for Donut Chart
-        $categorySales = DB::table('order_items')
-            ->join('products', 'products.id', '=', 'order_items.product_id')
-            ->join('categories', 'categories.id', '=', 'products.category_id')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->select('categories.name', DB::raw('SUM(order_items.total) as total'))
-            ->where(function ($q) {
-                $q->whereNotIn('orders.status', ['pending', 'cancelled', 'refunded'])
-                  ->orWhere('orders.payment_status', 'paid');
-            })
-            ->groupBy('categories.id', 'categories.name')
-            ->orderBy('total', 'desc')
-            ->limit(4)
-            ->get();
 
         $ordersTodayJson = $ordersToday->map(function ($order) {
             return [
@@ -171,17 +196,6 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        $catLabels = [];
-        $catValues = [];
-        foreach ($categorySales as $cs) {
-            $catLabels[] = $cs->name;
-            $catValues[] = round((float)$cs->total, 2);
-        }
-        if (empty($catLabels)) {
-            $catLabels = ['Уход за лицом', 'Сыворотки', 'Для губ', 'Подарочные наборы'];
-            $catValues = [450, 320, 180, 120];
-        }
-
         return view('admin.dashboard', compact(
             'period',
             'stats',
@@ -190,10 +204,10 @@ class DashboardController extends Controller
             'ordersTodayJson',
             'ordersBefore18Count',
             'ordersAfter18Count',
-            'topProducts', 
-            'lowStockProducts', 
-            'chartLabels', 
-            'chartRevenue', 
+            'topProducts',
+            'lowStockProducts',
+            'chartLabels',
+            'chartRevenue',
             'chartOrders',
             'catLabels',
             'catValues'

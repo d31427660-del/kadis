@@ -6,15 +6,14 @@
     <title>@yield('title', 'KADIS — Админ панель')</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
     <style>
         *{box-sizing:border-box;margin:0;padding:0}
         :root{
             --gold:#9a7d4a;--gold-light:#c4a97d;--dark:#16171b;--mid:#666;--light:#999;
             --border:#eae7e1;--bg:#f8f7f4;--white:#fff;
-            --sidebar:250px;--header-h:62px;
-            --font:'Montserrat',sans-serif;--font-s:'Cormorant Garamond',serif;
+            --sidebar:240px;--header-h:58px;
+            --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+            --font-s:Georgia,'Times New Roman',serif;
             --green:#27ae60;--red:#e74c3c;--blue:#2980b9;--orange:#e67e22;
         }
         body{font-family:var(--font);background:var(--bg);color:var(--dark);font-size:13px;min-height:100vh}
@@ -25,20 +24,21 @@
         ::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
 
         /* LAYOUT */
-        .sidebar{position:fixed;top:0;left:0;width:var(--sidebar);height:100vh;background:var(--dark);display:flex;flex-direction:column;z-index:100;overflow-y:auto}
-        .s-logo{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.08)}
-        .s-logo-text{font-family:var(--font-s);font-size:28px;letter-spacing:5px;color:#fff}
+        .sidebar{position:fixed;top:0;left:0;width:var(--sidebar);height:100dvh;background:var(--dark);display:flex;flex-direction:column;z-index:1000;overflow-y:auto}
+        .s-logo{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between}
+        .s-logo-text{font-family:var(--font-s);font-size:24px;letter-spacing:4px;color:#fff}
         .s-logo-text span{color:var(--gold-light)}
         .s-logo-sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:2px}
-        .s-menu{padding:12px 0;flex:1}
-        .s-section{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:16px 24px 6px}
-        .s-item{display:flex;align-items:center;gap:12px;padding:11px 24px;font-size:12px;color:rgba(255,255,255,.6);transition:all .2s;position:relative;cursor:pointer}
+        .s-close{display:none;background:none;border:none;color:rgba(255,255,255,.6);font-size:20px;line-height:1;padding:4px 6px}
+        .s-menu{padding:8px 0;flex:1}
+        .s-section{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.28);padding:12px 20px 4px}
+        .s-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:12px;color:rgba(255,255,255,.68);transition:all .18s;position:relative;cursor:pointer}
         .s-item:hover{color:#fff;background:rgba(255,255,255,.05)}
         .s-item.active{color:#fff;background:rgba(154,125,74,.25)}
         .s-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
-        .s-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+        .s-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
         .s-badge{background:var(--gold);color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;margin-left:auto}
-        .s-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,.08)}
+        .s-footer{padding:12px 20px;border-top:1px solid rgba(255,255,255,.08)}
         .s-user{display:flex;align-items:center;gap:10px}
         .s-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:600}
         .s-uname{font-size:12px;color:rgba(255,255,255,.7);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -51,7 +51,7 @@
         .topbar{min-height:var(--header-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:10px 28px;gap:12px;position:sticky;top:0;z-index:50;flex-wrap:wrap;}
         .tb-title{font-size:16px;font-weight:600;color:var(--dark);flex:1;min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .admin-burger{display:none;background:#fff;border:1px solid var(--border);border-radius:4px;width:36px;height:36px;align-items:center;justify-content:center;font-size:18px;color:var(--dark);flex-shrink:0}
-        .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:95}
+        .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990}
         .sidebar-overlay.open{display:block}
         .tb-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--border);background:#fff;font-size:12px;color:var(--mid);transition:all .2s;border-radius:4px;white-space:nowrap}
         .tb-btn:hover{border-color:var(--dark);color:var(--dark)}
@@ -131,8 +131,9 @@
             .admin-split-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 1024px) {
-            .sidebar { transform: translateX(-100%); transition: transform .25s ease; }
-            .sidebar.open { transform: translateX(0); }
+            .sidebar { left: -260px; transform: none; transition: left .2s ease; }
+            .sidebar.open { left: 0; }
+            .s-close { display: inline-flex; }
             .main { margin-left: 0; }
             .admin-burger { display: inline-flex; }
             .topbar { padding: 10px 16px; }
@@ -156,8 +157,11 @@
 <!-- SIDEBAR -->
 <aside class="sidebar" id="adminSidebar">
     <div class="s-logo">
-        <div class="s-logo-text">KAD<span>I</span>S</div>
-        <div class="s-logo-sub">Панель управления</div>
+        <div>
+            <div class="s-logo-text">KAD<span>I</span>S</div>
+            <div class="s-logo-sub">Панель управления</div>
+        </div>
+        <button type="button" class="s-close" onclick="toggleAdminSidebar()" aria-label="Закрыть меню">✕</button>
     </div>
     <nav class="s-menu">
         <div class="s-section">Главное</div>
@@ -165,8 +169,11 @@
             <span class="s-icon">📊</span>Дашборд
         </a>
         <div class="s-section">Магазин</div>
-        <a href="{{ route('admin.products.index') }}" class="s-item @if(Route::is('admin.products*')) active @endif">
-            <span class="s-icon">🧴</span>Товары
+        <a href="{{ route('admin.orders.index') }}" class="s-item @if(Route::is('admin.orders*')) active @endif">
+            <span class="s-icon">📦</span>Заказы
+        </a>
+        <a href="{{ route('admin.products.index') }}" class="s-item @if(Route::is('admin.products*') || Route::is('admin.brands*')) active @endif">
+            <span class="s-icon">🧴</span>Товары и бренды
             @if(($adminBadges['low_stock'] ?? 0) > 0)
                 <span class="s-badge" title="Товаров с остатком менее 5 шт.">{{ $adminBadges['low_stock'] }}</span>
             @endif
@@ -174,11 +181,11 @@
         <a href="{{ route('admin.categories.index') }}" class="s-item @if(Route::is('admin.categories*')) active @endif">
             <span class="s-icon">🗂️</span>Категории
         </a>
-        <a href="{{ route('admin.brands.index') }}" class="s-item @if(Route::is('admin.brands*')) active @endif">
-            <span class="s-icon">🏷️</span>Бренды
+        <a href="{{ route('admin.banners.index') }}" class="s-item @if(Route::is('admin.banners*')) active @endif">
+            <span class="s-icon">🖼️</span>Баннеры на главной
         </a>
-        <a href="{{ route('admin.orders.index') }}" class="s-item @if(Route::is('admin.orders*')) active @endif">
-            <span class="s-icon">📦</span>Заказы
+        <a href="{{ route('admin.promo_codes.index') }}" class="s-item @if(Route::is('admin.promo_codes*')) active @endif">
+            <span class="s-icon">🎟️</span>Промокоды
         </a>
         <a href="{{ route('admin.reviews.index') }}" class="s-item @if(Route::is('admin.reviews*')) active @endif">
             <span class="s-icon">💬</span>Отзывы
@@ -186,24 +193,8 @@
                 <span class="s-badge" title="Новые отзывы на модерации">{{ $adminBadges['reviews_pending'] }}</span>
             @endif
         </a>
-        <a href="{{ route('admin.promo_codes.index') }}" class="s-item @if(Route::is('admin.promo_codes*')) active @endif">
-            <span class="s-icon">🎟️</span>Промокоды
-        </a>
         <a href="{{ route('admin.users.index') }}" class="s-item @if(Route::is('admin.users*')) active @endif">
             <span class="s-icon">👤</span>Пользователи
-        </a>
-        <div class="s-section">Контент и маркетинг</div>
-        <a href="{{ route('admin.banners.index') }}" class="s-item @if(Route::is('admin.banners*')) active @endif">
-            <span class="s-icon">🖼️</span>Баннеры на главной
-        </a>
-        <a href="{{ route('admin.featured-products.index') }}" class="s-item @if(Route::is('admin.featured-products*')) active @endif">
-            <span class="s-icon">★</span>Бестселлеры
-        </a>
-        <a href="{{ route('admin.featured-categories.index') }}" class="s-item @if(Route::is('admin.featured-categories*')) active @endif">
-            <span class="s-icon">✦</span>Найдите свой уход
-        </a>
-        <a href="{{ route('admin.newsletter.index') }}" class="s-item @if(Route::is('admin.newsletter*')) active @endif">
-            <span class="s-icon">✉️</span>Рассылка
         </a>
         <div class="s-section">Система</div>
         <a href="{{ route('admin.settings.index') }}" class="s-item @if(Route::is('admin.settings*')) active @endif">

@@ -4,13 +4,15 @@
 @section('page_title', 'Промокоды')
 
 @section('content')
-<div class="admin-split-grid">
+<div class="admin-filter-bar" style="justify-content:flex-end;">
+  <button type="button" class="btn btn-primary" onclick="const el=document.getElementById('addPromoPanel'); el.open = !el.open;">+ Создать промокод</button>
+</div>
 
-  <!-- Quick Add Promo Code -->
-  <div class="card">
-    <div class="card-title">Создать промокод</div>
-    <form method="POST" action="{{ route('admin.promo_codes.store') }}">
-      @csrf
+<details id="addPromoPanel" class="card" style="margin-bottom:1.25rem;" @if($errors->any()) open @endif>
+  <summary style="cursor:pointer; font-size:14px; font-weight:500; color:var(--dark); list-style:none;">➕ Новый промокод</summary>
+  <form method="POST" action="{{ route('admin.promo_codes.store') }}" style="margin-top:16px;">
+    @csrf
+    <div class="form-grid">
       <div class="form-group">
         <label class="form-label">Код (промокод) *</label>
         <input type="text" name="code" class="form-control" placeholder="Например: WELCOME10" style="text-transform:uppercase;" required>
@@ -38,70 +40,68 @@
         <label class="form-label">Срок действия до</label>
         <input type="date" name="expires_at" min="{{ date('Y-m-d') }}" class="form-control">
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Создать промокод</button>
-    </form>
-  </div>
-
-  <!-- Promo Codes Table -->
-  <div class="card">
-    <div class="card-title">Список промокодов</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Код</th>
-            <th>Скидка</th>
-            <th>Мин. заказ</th>
-            <th>Использовано / Лимит</th>
-            <th>Истекает</th>
-            <th>Активен</th>
-            <th>Действия</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach ($promoCodes as $pc)
-          <tr>
-            <td><strong>{{ $pc->code }}</strong></td>
-            <td>
-              @if ($pc->discount_type === 'percent')
-                {{ (int)$pc->discount_value }}%
-              @else
-                {{ number_format($pc->discount_value, 2, ',', ' ') }} р.
-              @endif
-            </td>
-            <td>{{ number_format($pc->min_order, 2, ',', ' ') }} р.</td>
-            <td>
-              {{ $pc->used_count }} / {{ $pc->max_uses ?? '∞' }}
-            </td>
-            <td>{{ $pc->expires_at ? $pc->expires_at->format('d.m.Y') : 'Бессрочно' }}</td>
-            <td>
-              <span class="badge" style="background:{{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? '#D4EDDA' : '#F8D7DA' }}; color:{{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? '#155724' : '#721C24' }}">
-                {{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? 'Да' : 'Нет' }}
-              </span>
-            </td>
-            <td>
-              <div style="display:flex; gap:.4rem;">
-                <a href="{{ route('admin.promo_codes.edit', $pc->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
-                <form method="POST" action="{{ route('admin.promo_codes.toggle', $pc->id) }}" style="display:inline;">
-                  @csrf
-                  <button type="submit" class="btn btn-secondary btn-sm">{{ $pc->is_active ? 'Отключить' : 'Включить' }}</button>
-                </form>
-                <form method="POST" action="{{ route('admin.promo_codes.delete', $pc->id) }}" style="display:inline;" onsubmit="return confirm('Удалить промокод {{ $pc->code }}?')">
-                  @csrf
-                  <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-          @endforeach
-          @if ($promoCodes->isEmpty())
-          <tr><td colspan="7" style="text-align:center; color:#7A5A62; padding:2rem;">Промокодов пока нет</td></tr>
-          @endif
-        </tbody>
-      </table>
     </div>
-  </div>
+    <button type="submit" class="btn btn-primary">Создать промокод</button>
+  </form>
+</details>
 
+<div class="card">
+  <div class="card-title">Список промокодов ({{ $promoCodes->count() }})</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Код</th>
+          <th>Скидка</th>
+          <th>Мин. заказ</th>
+          <th>Использовано / Лимит</th>
+          <th>Истекает</th>
+          <th>Активен</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($promoCodes as $pc)
+        <tr>
+          <td><strong>{{ $pc->code }}</strong></td>
+          <td>
+            @if ($pc->discount_type === 'percent')
+              {{ (int)$pc->discount_value }}%
+            @else
+              {{ number_format($pc->discount_value, 2, ',', ' ') }} р.
+            @endif
+          </td>
+          <td>{{ number_format($pc->min_order, 2, ',', ' ') }} р.</td>
+          <td>
+            {{ $pc->used_count }} / {{ $pc->max_uses ?? '∞' }}
+          </td>
+          <td>{{ $pc->expires_at ? $pc->expires_at->format('d.m.Y') : 'Бессрочно' }}</td>
+          <td>
+            <span class="badge" style="background:{{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? '#D4EDDA' : '#F8D7DA' }}; color:{{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? '#155724' : '#721C24' }}">
+              {{ $pc->is_active && (!$pc->expires_at || $pc->expires_at->isFuture()) ? 'Да' : 'Нет' }}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex; gap:.4rem; flex-wrap:nowrap;">
+              <a href="{{ route('admin.promo_codes.edit', $pc->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
+              <form method="POST" action="{{ route('admin.promo_codes.toggle', $pc->id) }}" style="display:inline;">
+                @csrf
+                <button type="submit" class="btn btn-secondary btn-sm">{{ $pc->is_active ? 'Отключить' : 'Включить' }}</button>
+              </form>
+              <form method="POST" action="{{ route('admin.promo_codes.delete', $pc->id) }}" style="display:inline;" onsubmit="return confirm('Удалить промокод {{ $pc->code }}?')">
+                @csrf
+                <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        @endforeach
+        @if ($promoCodes->isEmpty())
+        <tr><td colspan="7" style="text-align:center; color:#7A5A62; padding:2rem;">Промокодов пока нет</td></tr>
+        @endif
+      </tbody>
+    </table>
+  </div>
 </div>
 <script>
 function syncPromoMax(selectId, inputId) {

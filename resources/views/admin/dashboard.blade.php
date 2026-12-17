@@ -4,19 +4,6 @@
 @section('page_title', 'Дашборд')
 
 @section('content')
-<div class="card" style="margin-bottom: 1.5rem; padding: 15px 20px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <div style="font-family:var(--font); font-weight:600; color:var(--dark); font-size:13px;">⚡️ Быстрые действия:</div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm" style="background:var(--gold); border-color:var(--gold); font-size:11px; padding:6px 12px;">+ Добавить товар</a>
-      <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary btn-sm" style="font-size:11px; padding:6px 12px;">📦 Управление заказами</a>
-      <a href="{{ route('admin.users.index') }}" class="btn btn-secondary btn-sm" style="font-size:11px; padding:6px 12px;">👤 Список пользователей</a>
-      <a href="{{ route('admin.featured-products.index') }}" class="btn btn-secondary btn-sm" style="font-size:11px; padding:6px 12px;">★ Настроить бестселлеры</a>
-      <a href="{{ route('admin.featured-categories.index') }}" class="btn btn-secondary btn-sm" style="font-size:11px; padding:6px 12px;">✦ Настроить категории на главной</a>
-    </div>
-  </div>
-</div>
-
 <div class="stats-grid">
   <div class="stat-card">
     <div class="stat-card-label">Выручка сегодня</div>
@@ -177,32 +164,70 @@
   @endif
 </div>
 
-<!-- ANALYTICS CHARTS GRID (CONCEPT 2) -->
+<!-- LIGHTWEIGHT NATIVE ANALYTICS -->
 <div class="admin-2col-grid" style="margin-bottom: 1.5rem;">
-  <!-- Sales Analytics Chart Card -->
+  <!-- Sales Analytics Card -->
   <div class="card" style="margin-bottom: 0; padding: 22px;">
-    <div class="card-title" style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <span style="font-weight:600; color:var(--dark);">📈 Динамика выручки и заказов ({{ $period }} дн.)</span>
+    <div class="card-title" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span style="font-weight:600; color:var(--dark);">📈 Выручка и заказы ({{ $period }} дн.) — {{ number_format($stats['revenue_period'], 2, ',', ' ') }} р.</span>
       <div style="display:flex; gap:4px;">
         @foreach ([7, 14, 30, 90] as $pDays)
           <a href="{{ route('admin.dashboard', ['period' => $pDays]) }}" class="btn btn-sm {{ (int)$period === $pDays ? 'btn-primary' : '' }}" style="font-size:10px; padding:3px 8px;">{{ $pDays }} дн.</a>
         @endforeach
       </div>
     </div>
-    <div style="height:270px; width:100%; position:relative;">
-      <canvas id="salesChart"></canvas>
+    @php
+      $maxRev = max(1, (float)max($chartRevenue ?: [0]));
+      $maxOrd = max(1, (int)max($chartOrders ?: [0]));
+      $showLabelsStep = $period > 14 ? (int)ceil($period / 10) : 1;
+    @endphp
+    <div style="display:flex; align-items:flex-end; gap:4px; height:180px; padding:12px 4px 4px; border-bottom:1px solid var(--border); background:#fcfbf9; border-radius:4px;">
+      @foreach ($chartLabels as $idx => $lbl)
+        @php
+          $rev = (float)($chartRevenue[$idx] ?? 0);
+          $ord = (int)($chartOrders[$idx] ?? 0);
+          $hPct = $rev > 0 ? max(8, (int)round(($rev / $maxRev) * 100)) : ($ord > 0 ? max(8, (int)round(($ord / $maxOrd) * 50)) : 2);
+        @endphp
+        <div style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; min-width:0;" title="{{ $lbl }}: {{ number_format($rev, 2, ',', ' ') }} р. · заказов: {{ $ord }}">
+          <div style="width:100%; max-width:22px; height:{{ $hPct }}%; background:{{ $rev > 0 ? 'linear-gradient(180deg, var(--gold-light), var(--gold))' : '#eae7e1' }}; border-radius:3px 3px 0 0; transition:opacity .2s;"></div>
+        </div>
+      @endforeach
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--light); margin-top:6px;">
+      <span>{{ $chartLabels[0] ?? '' }}</span>
+      <span>Макс. за день: {{ number_format(max($chartRevenue ?: [0]), 2, ',', ' ') }} р. ({{ max($chartOrders ?: [0]) }} зак.)</span>
+      <span>{{ end($chartLabels) ?: '' }}</span>
     </div>
   </div>
 
-  <!-- Category Donut Chart Card -->
+  <!-- Category Distribution Card -->
   <div class="card" style="margin-bottom: 0; padding: 22px; display:flex; flex-direction:column;">
-    <div class="card-title" style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-weight:600; color:var(--dark);">🍩 Топ категорий продаж</span>
+    <div class="card-title" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:600; color:var(--dark);">Топ категорий продаж</span>
       <span style="font-size:11px; font-weight:normal; color:var(--gold);">Доли выручки</span>
     </div>
-    <div style="height:270px; width:100%; position:relative; display:flex; align-items:center; justify-content:center;">
-      <canvas id="categoryDonutChart"></canvas>
-    </div>
+    @php $catSum = max(1, array_sum($catValues)); @endphp
+    @if (empty($catLabels))
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; color:var(--light); font-size:12px;">Продаж по категориям пока нет</div>
+    @else
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center; flex:1;">
+        @foreach ($catLabels as $cIdx => $cName)
+          @php
+            $cVal = (float)($catValues[$cIdx] ?? 0);
+            $cPct = round(($cVal / $catSum) * 100);
+          @endphp
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+              <span style="color:var(--dark); font-weight:500;">{{ $cName }}</span>
+              <span style="color:var(--mid);">{{ number_format($cVal, 2, ',', ' ') }} р. ({{ $cPct }}%)</span>
+            </div>
+            <div style="width:100%; height:7px; background:#f0ede6; border-radius:4px; overflow:hidden;">
+              <div style="width:{{ $cPct }}%; height:100%; background:var(--gold); border-radius:4px;"></div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @endif
   </div>
 </div>
 
@@ -226,7 +251,7 @@
         <tbody>
           @foreach ($recentOrders as $order)
           <tr>
-            <td><strong>{{ $order->order_number }}</strong></td>
+            <td style="white-space:nowrap;"><strong>{{ $order->order_number }}</strong></td>
             <td>{{ $order->customer_name }}</td>
             <td class="td-price">{{ number_format($order->total, 2, ',', ' ') }} р.</td>
             <td><span class="badge badge-{{ $order->status }}">{{ $order->status_label }}</span></td>
@@ -279,7 +304,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:.5rem; border-bottom:.5px solid rgba(231,76,60,.1);">
             <div style="display:flex; align-items:center; gap:8px; width:75%;">
               @if ($p->image)
-                <img src="{{ $p->image }}" style="width:28px; height:28px; object-fit:cover; border-radius:3px; border: 1px solid var(--border);">
+                <img src="{{ $p->image }}" loading="lazy" decoding="async" onerror="this.style.display='none'" style="width:28px; height:28px; object-fit:cover; border-radius:3px; border: 1px solid var(--border);">
               @else
                 <div style="width:28px; height:28px; background:#faf9f6; border-radius:3px; border:1px dashed var(--gold); display:flex; align-items:center; justify-content:center; color:var(--gold); font-size:8px;">✦</div>
               @endif
@@ -301,171 +326,7 @@
 
 </div>
 
-<!-- ChartJS Script CDN and Config -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    
-    // Check if ChartJS loaded successfully
-    if (typeof Chart === 'undefined') return;
-
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: {!! json_encode($chartLabels) !!},
-            datasets: [
-                {
-                    label: 'Выручка (BYN)',
-                    data: {!! json_encode($chartRevenue) !!},
-                    borderColor: '#C9A06A', // Gold theme
-                    backgroundColor: 'rgba(201, 160, 106, 0.08)',
-                    borderWidth: 2.5,
-                    fill: true,
-                    tension: 0.35,
-                    yAxisID: 'y'
-                },
-                {
-                    label: 'Заказы (шт)',
-                    data: {!! json_encode($chartOrders) !!},
-                    borderColor: '#5C2D3B', // Burgundy theme
-                    backgroundColor: 'rgba(92, 45, 59, 0.03)',
-                    borderWidth: 1.8,
-                    borderDash: [5, 4],
-                    tension: 0.35,
-                    yAxisID: 'y1'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: {
-                        boxWidth: 15,
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 11
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: {
-                    grid: {
-                        color: 'rgba(0, 0, 0, 0.02)'
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 10
-                        }
-                    }
-                },
-                y: {
-                    type: 'linear',
-                    display: true,
-                    position: 'left',
-                    title: {
-                        display: true,
-                        text: 'Выручка (BYN)',
-                        color: '#C9A06A',
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 11,
-                            weight: '600'
-                        }
-                    },
-                    grid: {
-                        color: 'rgba(0, 0, 0, 0.04)'
-                    },
-                    ticks: {
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 10
-                        }
-                    }
-                },
-                y1: {
-                    type: 'linear',
-                    display: true,
-                    position: 'right',
-                    title: {
-                        display: true,
-                        text: 'Заказы (шт)',
-                        color: '#5C2D3B',
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 11,
-                            weight: '600'
-                        }
-                    },
-                    grid: {
-                        drawOnChartArea: false
-                    },
-                    ticks: {
-                        stepSize: 1,
-                        font: {
-                            family: 'Instrument Sans, sans-serif',
-                            size: 10
-                        }
-                    }
-                }
-            }
-        }
-    });
-
-    // 2. Category Donut Chart (Concept 2)
-    const donutEl = document.getElementById('categoryDonutChart');
-    if (donutEl) {
-        new Chart(donutEl.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: {!! json_encode($catLabels) !!},
-                datasets: [{
-                    data: {!! json_encode($catValues) !!},
-                    backgroundColor: [
-                        '#C9A06A', // Gold
-                        '#E2C799', // Champagne
-                        '#5C2D3B', // Burgundy
-                        '#8B4356'  // Rose
-                    ],
-                    borderWidth: 2,
-                    borderColor: '#ffffff',
-                    hoverOffset: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '68%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            boxWidth: 12,
-                            padding: 14,
-                            font: {
-                                family: 'Montserrat, sans-serif',
-                                size: 10
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return ' ' + context.label + ': ' + context.parsed.toLocaleString('ru-RU') + ' BYN';
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-});
-
 // JSON DATA OF TODAY'S ORDERS FOR INSTANT CLIENT-SIDE ACTIONS (Europe/Minsk formatted)
 window.todayOrdersData = {!! json_encode($ordersTodayJson) !!};
 window.todayCurrentFilter = 'all';

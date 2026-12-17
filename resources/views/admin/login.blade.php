@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KADIS — Вход в админ-панель</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --gold:#9a7d4a;--gold-light:#c4a97d;--dark:#1a1a1a;--mid:#555;--light:#888;
   --border:#e8e8e8;--bg:#f4f4f4;--white:#fff;
-  --font:'Montserrat',sans-serif;--font-s:'Cormorant Garamond',serif;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-s:Georgia,'Times New Roman',serif;
 }
 body{font-family:var(--font);background:linear-gradient(135deg,#1a1a1a,#2d2420);color:var(--dark);font-size:13px;min-height:100vh;display:flex;align-items:center;justify-content:center}
 .login-box{background:#fff;padding:48px;width:400px;border: 1px solid rgba(154,125,74,.3);}
@@ -53,9 +53,6 @@ body{font-family:var(--font);background:linear-gradient(135deg,#1a1a1a,#2d2420);
     </div>
     <button type="submit" class="l-btn">Войти</button>
   </form>
-  @if (config('app.env') === 'local')
-    <div class="l-hint">Пароль по умолчанию: admin123</div>
-  @endif
 </div>
 
 </body>

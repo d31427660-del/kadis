@@ -32,7 +32,10 @@
       <a href="{{ route('admin.products.index') }}" class="btn">Сбросить</a>
     @endif
   </form>
-  <a href="{{ route('admin.products.create') }}" class="btn btn-primary">+ Добавить товар</a>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{{ route('admin.brands.index') }}" class="btn">🏷️ Бренды</a>
+    <a href="{{ route('admin.products.create') }}" class="btn btn-primary">+ Добавить товар</a>
+  </div>
 </div>
 
 <div class="card">
@@ -79,8 +82,12 @@
             @endif
           </td>
           <td>
-            <div style="display:flex; gap:.4rem; flex-wrap:nowrap;">
+            <div style="display:flex; gap:.35rem; flex-wrap:nowrap;">
               <a href="{{ route('admin.products.edit', $p->id) }}" class="btn btn-secondary btn-sm">Ред.</a>
+              <form method="POST" action="{{ route('admin.featured-products.toggle', $p->id) }}" style="display:inline;" title="{{ $p->is_featured ? 'Убрать из бестселлеров' : 'Добавить в бестселлеры на главной' }}">
+                @csrf
+                <button type="submit" class="btn btn-sm" style="{{ $p->is_featured ? 'background:#FFF3CD; border-color:#e0b84c; color:#856404;' : '' }}">{{ $p->is_featured ? '★' : '☆' }}</button>
+              </form>
               <form method="POST" action="{{ route('admin.products.toggle', $p->id) }}" style="display:inline;">
                 @csrf
                 <button type="submit" class="btn btn-secondary btn-sm">{{ $p->is_active ? 'Скрыть' : 'Показать' }}</button>

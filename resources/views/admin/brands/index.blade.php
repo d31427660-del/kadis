@@ -12,7 +12,10 @@
       <a href="{{ route('admin.brands.index') }}" class="btn">Сбросить</a>
     @endif
   </form>
-  <div style="font-size:12px; color:var(--mid);">Всего брендов: <strong>{{ $brands->count() }}</strong></div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <span style="font-size:12px; color:var(--mid);">Всего брендов: <strong>{{ $brands->count() }}</strong></span>
+    <a href="{{ route('admin.products.index') }}" class="btn">← К товарам</a>
+  </div>
 </div>
 
 <div class="card">
